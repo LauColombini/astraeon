@@ -1,3 +1,4 @@
+import { MAX_YEAR, MIN_YEAR, type AstroInputError } from '@astraeon/astro-engine';
 import { POSTER_SIZES, POSTER_STYLES, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
 import { parseArgs } from 'node:util';
 
@@ -138,6 +139,7 @@ export function parseRenderArgs(argv: readonly string[]): RenderRequest {
   const extension = /\.([a-z]+)$/i.exec(values.out)?.[1]?.toLowerCase();
   const format = values.format ?? extension ?? '';
   if (!isFormat(format)) throw new UsageError(`Unknown format "${format}". Use --format pdf, png or svg (or an --out ending in one of them).`);
+  if ((values.title ?? '').length > TITLE_MAX) throw new UsageError(`--title is limited to ${String(TITLE_MAX)} characters so that no design cuts it.`);
   if (values.dpi !== undefined && format !== 'png') throw new UsageError('--dpi only applies to PNG: PDF and SVG are vector files.');
   const secondGiven = [values.date2, values.time2, values.tz2, values.lat2, values.lon2, values.place2, values.caption2].some((v) => v !== undefined);
   const twoSkies = POSTER_STYLES[style].skyCount === 2;
@@ -164,4 +166,15 @@ export function parseRenderArgs(argv: readonly string[]): RenderRequest {
     catalogFile: values['catalog-file'],
     offline: values.offline ?? false,
   };
+}
+
+/** Longest title the designs lay out without cutting it. */
+export const TITLE_MAX = 60;
+
+/** The engine reports bad dates and places in Spanish (it also serves the website); the command line speaks English. */
+export function describeAstroError(error: AstroInputError): string {
+  if (error.code === 'INVALID_TIME_ZONE') return 'Unknown time zone. Use an IANA name such as Europe/Madrid or America/Argentina/Buenos_Aires.';
+  if (error.code === 'INVALID_LOCAL_TIME') return 'That date or time does not exist. Use a real calendar date (YYYY-MM-DD) and a 24 h time (HH:mm).';
+  if (error.code === 'DATE_OUT_OF_RANGE') return `The year must be between ${String(MIN_YEAR)} and ${String(MAX_YEAR)}.`;
+  return 'The latitude must be between -90 and 90 and the longitude between -180 and 180.';
 }

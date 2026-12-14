@@ -32,7 +32,11 @@ export const STAR_CATALOG_CREDIT = 'ESA, 1997, The Hipparcos and Tycho Catalogue
 const CACHE_FILE = 'stars-hipparcos-v1.json';
 /** El archivo pesa 53 MB; por encima de esto no es el catálogo y se corta la descarga. */
 const MAX_DOWNLOAD_BYTES = 80 * 1024 * 1024;
-const DOWNLOAD_TIMEOUT_MS = 180_000;
+/**
+ * Se corta por inactividad, no por duración total: los espejos pueden ser lentos (53 MB a poca
+ * velocidad superan cualquier tope fijo razonable) y una descarga que avanza no debe abortarse.
+ */
+const DOWNLOAD_STALL_MS = 60_000;
 
 export type StarCatalogErrorCode = 'DOWNLOAD_FAILED' | 'CHECKSUM_MISMATCH' | 'LOCAL_FILE_UNREADABLE';
 
@@ -95,21 +99,38 @@ function readCached(path: string): StarCatalog | null {
 
 async function download(url: string, options: EnsureStarCatalogOptions): Promise<Buffer> {
   const doFetch = options.fetch ?? globalThis.fetch;
-  const response = await doFetch(url, { redirect: 'follow', signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
-  if (!response.ok || response.body === null) throw new Error(`respondió ${String(response.status)}`);
+  const controller = new AbortController();
+  let stall = setTimeout(() => { controller.abort(); }, DOWNLOAD_STALL_MS);
+  const alive = (): void => {
+    clearTimeout(stall);
+    stall = setTimeout(() => { controller.abort(); }, DOWNLOAD_STALL_MS);
+  };
+  try {
+    return await receive(await doFetch(url, { redirect: 'follow', signal: controller.signal }), url, options, alive);
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error(`no data for ${String(DOWNLOAD_STALL_MS / 1000)} s`, { cause: error });
+    throw error;
+  } finally {
+    clearTimeout(stall);
+  }
+}
+
+async function receive(response: Response, url: string, options: EnsureStarCatalogOptions, alive: () => void): Promise<Buffer> {
+  if (!response.ok || response.body === null) throw new Error(`HTTP ${String(response.status)}`);
   const declared = Number(response.headers.get('content-length'));
   const totalBytes = Number.isFinite(declared) && declared > 0 ? declared : null;
-  if (totalBytes !== null && totalBytes > MAX_DOWNLOAD_BYTES) throw new Error('el archivo es más grande de lo esperado');
+  if (totalBytes !== null && totalBytes > MAX_DOWNLOAD_BYTES) throw new Error('the file is larger than expected');
   const chunks: Uint8Array[] = [];
   let receivedBytes = 0;
   const reader = response.body.getReader();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
+    alive();
     receivedBytes += value.byteLength;
     if (receivedBytes > MAX_DOWNLOAD_BYTES) {
       await reader.cancel();
-      throw new Error('el archivo es más grande de lo esperado');
+      throw new Error('the file is larger than expected');
     }
     chunks.push(value);
     options.onProgress?.({ phase: 'download', url, receivedBytes, totalBytes });
@@ -133,7 +154,7 @@ function inflateIfGzip(bytes: Buffer): Buffer {
 }
 
 function manualHint(cacheDir: string): string {
-  return `Podés bajar hip_main.dat a mano (catálogo I/239 de CDS, o desde https://www.cosmos.esa.int/web/hipparcos/catalogues) y pasarlo como archivo local; el resultado queda en ${cacheDir}.`;
+  return `You can download hip_main.dat by hand (catalogue I/239 at CDS, or from https://www.cosmos.esa.int/web/hipparcos/catalogues) and pass it as a local file; the result is kept in ${cacheDir}.`;
 }
 
 /**
@@ -155,27 +176,30 @@ export async function ensureStarCatalog(options: EnsureStarCatalogOptions = {}):
     try {
       raw = readFileSync(options.localFile);
     } catch {
-      throw new StarCatalogError('LOCAL_FILE_UNREADABLE', `No se pudo leer ${options.localFile}.`);
+      throw new StarCatalogError('LOCAL_FILE_UNREADABLE', `Could not read ${options.localFile}.`);
     }
     source = 'local-file';
   } else {
     if (options.allowDownload === false) {
-      throw new StarCatalogError('DOWNLOAD_FAILED', `El catálogo estelar no está en ${cacheDir} y la descarga está deshabilitada. ${manualHint(cacheDir)}`);
+      throw new StarCatalogError('DOWNLOAD_FAILED', `The star catalogue is not in ${cacheDir} and downloading is disabled. ${manualHint(cacheDir)}`);
     }
     const override = process.env['ASTRAEON_HIP_MAIN_URL'];
     const sources = options.sources ?? (override !== undefined && override !== '' ? [override] : HIP_MAIN_SOURCES);
     const failures: string[] = [];
     let downloaded: Buffer | null = null;
-    for (const url of sources) {
-      try {
-        downloaded = await download(url, options);
-        break;
-      } catch (error) {
-        failures.push(`${url}: ${error instanceof Error ? error.message : String(error)}`);
+    // Dos pasadas: los servidores de catálogos tienen caídas breves y un segundo intento suele alcanzar.
+    for (let pass = 0; pass < 2 && downloaded === null; pass += 1) {
+      for (const url of sources) {
+        try {
+          downloaded = await download(url, options);
+          break;
+        } catch (error) {
+          failures.push(`${url}: ${error instanceof Error ? error.message : String(error)}`);
+        }
       }
     }
     if (downloaded === null) {
-      throw new StarCatalogError('DOWNLOAD_FAILED', `No se pudo descargar el catálogo estelar (${failures.join('; ')}). ${manualHint(cacheDir)}`);
+      throw new StarCatalogError('DOWNLOAD_FAILED', `Could not download the star catalogue (${[...new Set(failures)].join('; ')}). ${manualHint(cacheDir)}`);
     }
     raw = downloaded;
     source = 'download';
@@ -186,11 +210,11 @@ export async function ensureStarCatalog(options: EnsureStarCatalogOptions = {}):
   try {
     data = inflateIfGzip(raw);
   } catch {
-    throw new StarCatalogError('CHECKSUM_MISMATCH', 'El archivo recibido no es un gzip válido; se descartó.');
+    throw new StarCatalogError('CHECKSUM_MISMATCH', 'The file received is not valid gzip; it was discarded.');
   }
   const actual = sha256(data);
   if (actual !== HIP_MAIN_SHA256) {
-    throw new StarCatalogError('CHECKSUM_MISMATCH', `El archivo no es el hip_main.dat validado (sha256 ${actual}, se esperaba ${HIP_MAIN_SHA256}); se descartó sin usarlo.`);
+    throw new StarCatalogError('CHECKSUM_MISMATCH', `The file is not the validated hip_main.dat (sha256 ${actual}, expected ${HIP_MAIN_SHA256}); it was discarded unused.`);
   }
 
   options.onProgress?.({ phase: 'build' });

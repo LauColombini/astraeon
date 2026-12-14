@@ -16,10 +16,20 @@ import { gunzipSync } from 'node:zlib';
 
 const root = resolve(import.meta.dirname, '..');
 const localFile = process.argv[2];
+let reported = 0;
 const ensured = await ensureStarCatalog({
   ...(localFile !== undefined && { localFile }),
   onProgress: (event) => {
-    if (event.phase !== 'download') console.error(event.phase === 'cached' ? 'Star catalogue already cached.' : `${event.phase} …`);
+    if (event.phase !== 'download') {
+      console.error(event.phase === 'cached' ? 'Star catalogue already cached.' : `${event.phase} …`);
+      return;
+    }
+    // One line every 10 MB: the file is 53 MB and some mirrors are slow.
+    const step = Math.floor(event.receivedBytes / 10_000_000);
+    if (step > reported) {
+      reported = step;
+      console.error(`downloading … ${String(step * 10)} MB`);
+    }
   },
 });
 copyFileSync(ensured.path, resolve(root, 'packages/astro-engine/data/stars.json'));

@@ -2,7 +2,7 @@
 
 | Archivo | Origen | Licencia / condiciones |
 |---|---|---|
-| `stars.json` | Hipparcos Catalogue (ESA 1997, SP-1200), CDS I/239 `hip_main.dat`, filtrado a V ≤ 7.0 y propagado a J2000.0 | Datos ESA, **CC BY-NC 3.0 IGO** (no comercial). Crédito: "ESA, 1997, The Hipparcos and Tycho Catalogues, ESA SP-1200". Este archivo vive solo en el repo privado: **la distribución pública no lo incluye**; las herramientas lo construyen en el primer uso desde la fuente oficial (`ensureStarCatalog`, con checksum fijo). Ver `docs/open-source/MASTER_PLAN.md` §4.2. |
+| `stars.json` | Hipparcos Catalogue (ESA 1997, SP-1200), CDS I/239 `hip_main.dat`, filtrado a V ≤ 7.0 y propagado a J2000.0 | Datos ESA, **CC BY-NC 3.0 IGO** (no comercial). Crédito: "ESA, 1997, The Hipparcos and Tycho Catalogues, ESA SP-1200". **La distribución pública no incluye este archivo**: las herramientas lo construyen en el primer uso desde la fuente oficial (`ensureStarCatalog`, con checksum fijo). |
 | `constellations.json` | d3-celestial (`constellations.json`, `constellations.lines.json`) | BSD-3-Clause © 2015 Olaf Frohn. Nombres en español revisados a mano. |
 | `star-names.json` | d3-celestial `starnames.json`; nombres propios IAU WGSN | BSD-3-Clause © 2015 Olaf Frohn. |
 | `milky-way.json` | Muestreo propio de los contornos de d3-celestial `mw.json` | BSD-3-Clause © 2015 Olaf Frohn. d3-celestial atribuye los contornos al "Milky Way Outline Catalog" de J. R. Vieira; procedencia original no verificada. |

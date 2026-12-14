@@ -66,8 +66,11 @@ node packages/cli/bin/astraeon.mjs render \
 ```
 
 The output format follows the file name: `.pdf` (vector, the one to print), `.png` or `.svg`.
-`astraeon help` lists every option; `astraeon styles` and `astraeon sizes` list the designs and
-paper sizes. Nothing is overwritten unless you pass `--force`.
+After `npm install`, `npx astraeon` is the same command. `npx astraeon help` lists every option;
+`styles` and `sizes` list the designs and paper sizes. Nothing is overwritten unless you pass
+`--force`. Dates from 1900 to 2050 are supported, and titles and place names must be in Latin script.
+
+`ASTRAEON_DATA_DIR` changes where the star catalogue is kept (by default, your user cache folder).
 
 ## Fabrication files
 
@@ -79,7 +82,7 @@ node packages/cli/bin/astraeon.mjs engrave \
 
 <img src="docs/images/engraving-front.svg" width="260" alt="Engraving layout for a 25 mm round piece">
 
-`engrave` composes the same sky for a small piece (round or heart, 20 to 30 mm) and writes SVG or
+`engrave` composes the same sky for a small piece (round, 20 to 30 mm, or heart, 20 or 25 mm) and writes SVG or
 DXF in millimetres, with fills and lines on separate layers. `astraeon profiles` lists the pieces.
 
 - The files describe **geometry only**. Power, speed and number of passes depend on your machine
@@ -138,7 +141,10 @@ the place and how to use the command line.
 | `skills/` | Agent Skill. |
 | `tools/reference` | Python scripts that produce the validation fixtures with Skyfield and Astropy. |
 
-Design names, summaries and some messages are still in Spanish; translating them is planned.
+**The maps are printed in Spanish for now.** The date, the cardinal points (west is "O"), the
+planet, Moon and constellation names and the captions of the technical designs come out in Spanish,
+and there is no language option yet. Your own title, place and dedication are printed as you write
+them. An English option is the next thing planned.
 
 ## The star catalogue is not included
 
@@ -152,11 +158,13 @@ responsibility. Credit: ESA.
 
 ## Accuracy
 
-Positions are validated against Skyfield with the JPL DE421 ephemeris over 48 places and moments
-between 1905 and 2049. The tolerances are in `packages/astro-engine/test/tolerances.ts` and the tests
-fail if they are exceeded. The copy of the reference fixture in this repository keeps the cases for
-civil time, sidereal time, Sun, Moon and planets; the star rows derive from Hipparcos and are
-regenerated with `tools/reference`.
+Civil time, sidereal time and the positions of the Sun, the Moon and the planets are validated
+against Skyfield with the JPL DE421 ephemeris over 48 places and moments between 1905 and 2049. The
+tolerances are in `packages/astro-engine/test/tolerances.ts` and the tests fail if they are exceeded.
+
+Star positions have the same kind of test, but **it does not run in this repository**: its
+reference rows derive from Hipparcos, so they are not included, and those 48 cases are skipped
+here and in CI. They can be regenerated with `tools/reference`.
 
 ## Sample images
 

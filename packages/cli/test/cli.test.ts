@@ -87,9 +87,16 @@ describe('astraeon render', () => {
     expect(existsSync(out)).toBe(false);
   });
 
-  it('an unknown time zone is a failure reported by the engine, not a crash', async () => {
-    const cli = io();
-    expect(await run(['render', '--date', '1997-05-06', '--tz', 'Nope/Zone', '--lat', '0', '--lon', '0', '--out', join(workDir(), 'x.pdf')], cli)).toBe(1);
+  it('a bad zone, date or year is a wrong request explained in English', async () => {
+    for (const [date, tz, message] of [
+      ['1997-05-06', 'Nope/Zone', /Unknown time zone/],
+      ['2000-02-30', 'Europe/London', /does not exist/],
+      ['2051-01-01', 'Europe/London', /between 1900 and 2050/],
+    ] as const) {
+      const cli = io();
+      expect(await run(['render', '--date', date, '--tz', tz, '--lat', '0', '--lon', '0', '--out', join(workDir(), 'x.pdf')], cli)).toBe(2);
+      expect(cli.stderr.join('\n')).toMatch(message);
+    }
   });
 
   it('--offline and --catalog-file reach the catalogue loader', async () => {
@@ -152,7 +159,7 @@ describe('astraeon engrave', () => {
   it('refuses what cannot be made, without writing a file', async () => {
     const dir = workDir();
     const cases: [string[], RegExp][] = [
-      [['--profile', 'pendant-circle-20-steel-polished', '--level', 'atlas', '--out', join(dir, 'a.dxf')], /LEVEL_NOT_ALLOWED/],
+      [['--profile', 'pendant-circle-20-steel-polished', '--level', 'atlas', '--out', join(dir, 'a.dxf')], /Unknown level/],
       [['--side', 'back', '--back-name', 'Un nombre larguísimo que seguramente no entra en la pieza', '--out', join(dir, 'b.dxf')], /TEXT_TOO_LONG/],
       [['--side', 'back', '--out', join(dir, 'c.dxf')], /needs some text/],
       [['--profile', 'nope', '--out', join(dir, 'd.dxf')], /Unknown profile/],

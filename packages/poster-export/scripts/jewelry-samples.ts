@@ -175,7 +175,7 @@ for (const p of DEFAULT_MANUFACTURING_PROFILES) {
 
 const header = [
   `Muestras del renderer de joyería ${JEWELRY_RENDERER_VERSION}: simulación digital, ninguna pieza se grabó.`,
-  'Los perfiles comerciales son CONCEPTUALES de superficie completa (ADR 0020): sus archivos NO están certificados para fabricación.',
+  'Los perfiles de acero son CONCEPTUALES de superficie completa (ADR 0020): sus archivos NO están certificados para fabricación.',
   '',
 ];
 writeFileSync(join(out, 'samples-report.txt'), `${[...header, ...lines].join('\n')}\n`);

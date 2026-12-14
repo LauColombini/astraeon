@@ -1,5 +1,5 @@
 import { AstroInputError, type StarCatalog } from '@astraeon/astro-engine';
-import { FORMATS, UsageError, defaultCatalog, engrave, renderMap } from '@astraeon/cli';
+import { FORMATS, UsageError, defaultCatalog, describeAstroError, engrave, renderMap } from '@astraeon/cli';
 import { STAR_CATALOG_CREDIT, StarCatalogError, defaultDataDirectory } from '@astraeon/poster-export';
 import { BACK_TEXT_LIMITS, DEFAULT_MANUFACTURING_PROFILES, POSTER_SIZES, POSTER_STYLES, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -23,7 +23,7 @@ const isStyle = (id: string): id is StyleId => SINGLE_SKY_STYLES.some((style) =>
 const isSize = (id: string): id is PosterSizeId => Object.hasOwn(POSTER_SIZES, id);
 
 const moment = {
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Calendar date at the place, YYYY-MM-DD.'),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Calendar date at the place, YYYY-MM-DD. Years 1900 to 2050.'),
   time: z.string().regex(/^\d{2}:\d{2}$/).optional().describe('Local time at the place, HH:mm (24 h). Omit it if unknown: midnight is used and no time is printed.'),
   time_zone: z.string().min(1).max(64).describe('IANA time zone of the place, e.g. "America/Argentina/Buenos_Aires". Never guess it from an offset.'),
   latitude: z.number().min(-90).max(90).describe('Degrees, north positive.'),
@@ -34,7 +34,7 @@ const fileName = z.string().min(1).max(80).optional().describe('File name withou
 const RenderInput = z.strictObject({
   ...moment,
   place: z.string().max(80).default('').describe('Place name printed on the map.'),
-  title: z.string().max(60).default(''),
+  title: z.string().max(60).default('').describe('Main line printed on the map. Latin script only.'),
   dedication: z.string().max(160).default(''),
   style: z.string().default('celestial-noir').describe('Design id from list_designs.'),
   size: z.string().default('a3').describe('Paper size id from list_designs.'),
@@ -47,7 +47,7 @@ const RenderInput = z.strictObject({
 const EngraveInput = z.strictObject({
   ...moment,
   piece: z.string().default('pendant-circle-25-steel-polished').describe('Piece id from list_designs.'),
-  level: z.enum(['minimal', 'constellation', 'celestial', 'atlas']).default('constellation').describe('How much of the sky is engraved. Each piece allows some levels only.'),
+  level: z.enum(['minimal', 'constellation', 'celestial']).default('constellation').describe('How much of the sky is engraved. Each piece allows some levels only.'),
   side: z.enum(['front', 'back']).default('front').describe('front is the sky; back is text.'),
   back_initials: z.string().max(BACK_TEXT_LIMITS.initials).optional(),
   back_name: z.string().max(BACK_TEXT_LIMITS.name).optional(),
@@ -89,7 +89,8 @@ export function createServer(options: ServerOptions): McpServer {
     try {
       return await queued(job);
     } catch (error) {
-      if (error instanceof UsageError || error instanceof RefusedError || error instanceof AstroInputError || error instanceof StarCatalogError) {
+      if (error instanceof AstroInputError) return { isError: true, content: [{ type: 'text', text: describeAstroError(error) }] };
+      if (error instanceof UsageError || error instanceof RefusedError || error instanceof StarCatalogError) {
         return { isError: true, content: [{ type: 'text', text: error.message }] };
       }
       options.log(error instanceof Error ? (error.stack ?? error.message) : String(error));

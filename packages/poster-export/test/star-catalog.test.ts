@@ -39,7 +39,7 @@ describe('catálogo estelar en el primer uso', () => {
   it('si ninguna fuente responde, el error dice cómo hacerlo a mano', async () => {
     const attempt = ensureStarCatalog({ cacheDir: tempDir(), sources: ['https://a.invalid/x', 'https://b.invalid/x'], fetch: respond(new Uint8Array(), 404) });
     await expect(attempt).rejects.toBeInstanceOf(StarCatalogError);
-    await expect(attempt).rejects.toMatchObject({ code: 'DOWNLOAD_FAILED', message: expect.stringMatching(/a\.invalid.*404.*b\.invalid.*hip_main\.dat a mano/s) as unknown });
+    await expect(attempt).rejects.toMatchObject({ code: 'DOWNLOAD_FAILED', message: expect.stringMatching(/a\.invalid.*404.*b\.invalid.*hip_main\.dat by hand/s) as unknown });
   });
 
   it('sin caché y con la descarga deshabilitada falla sin tocar la red', async () => {

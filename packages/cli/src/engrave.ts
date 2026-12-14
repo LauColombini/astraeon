@@ -4,7 +4,8 @@ import { DEFAULT_MANUFACTURING_PROFILES, composeJewelry, exportSheetDxf, exportS
 import { parseArgs } from 'node:util';
 import { UsageError, joinNegativeNumbers, parseMoment, type Moment } from './args.ts';
 
-const LEVELS = ['minimal', 'constellation', 'celestial', 'atlas'] as const;
+/** `atlas` exists in the engine but no piece is large enough for it, so it is not offered. */
+const LEVELS = ['minimal', 'constellation', 'celestial'] as const;
 const ENGRAVE_FORMATS = ['svg', 'dxf'] as const;
 type EngraveFormat = (typeof ENGRAVE_FORMATS)[number];
 

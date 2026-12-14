@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
-import { UsageError, parseRenderArgs, type RenderRequest } from './args.ts';
+import { UsageError, describeAstroError, parseRenderArgs, type RenderRequest } from './args.ts';
 import { engrave, listProfiles, parseEngraveArgs } from './engrave.ts';
 
 export interface CliIo {
@@ -44,7 +44,7 @@ Render options:
 
 Engrave options (fabrication files for laser, CNC or plotter; geometry only):
   --profile <id>             Piece (default: pendant-circle-25-steel-polished)
-  --level <id>               minimal, constellation (default), celestial or atlas
+  --level <id>               minimal, constellation (default) or celestial
   --side front|back          front is the sky; back is text
   --back-initials, --back-name, --back-date, --back-place <text>
   --format svg|dxf           Default: taken from the --out extension
@@ -81,8 +81,8 @@ export type MapRequest = Omit<RenderRequest, 'out' | 'force' | 'catalogFile' | '
 
 /** Renders one map to bytes. Throws `UsageError` when the request cannot be drawn. */
 export async function renderMap(request: MapRequest, stars: StarCatalog): Promise<Uint8Array> {
-  const unsupported = [...new Set([...loadFontLibrary().unsupported(request.title.toLocaleUpperCase('es'), POSTER_STYLES[request.styleId].title.font), ...loadFontLibrary().unsupported([request.dedication, request.caption, request.second?.caption ?? ''].join(' '), 'serif-400i')])];
-  if (unsupported.length > 0) throw new UsageError(`The map typefaces cannot draw: ${unsupported.join(' ')}. Remove those characters from the title, the dedication or the captions.`);
+  const unsupported = [...new Set([...loadFontLibrary().unsupported(request.title.toLocaleUpperCase('es'), POSTER_STYLES[request.styleId].title.font), ...loadFontLibrary().unsupported([request.dedication, request.caption, request.second?.caption ?? '', request.placeName, request.second?.placeName ?? ''].join(' '), 'serif-400i')])];
+  if (unsupported.length > 0) throw new UsageError(`The map typefaces cannot draw: ${unsupported.join(' ')}. Remove those characters from the title, the place, the dedication or the captions.`);
 
   const skyData = loadSkyDataWith(stars);
   const { scene } = buildPoster(
@@ -198,8 +198,16 @@ export async function run(argv: readonly string[], io: CliIo): Promise<number> {
       io.err(`astraeon: ${error.message}`);
       return 2;
     }
-    if (error instanceof AstroInputError || error instanceof StarCatalogError) {
+    if (error instanceof AstroInputError) {
+      io.err(`astraeon: ${describeAstroError(error)}`);
+      return 2;
+    }
+    if (error instanceof StarCatalogError) {
       io.err(`astraeon: ${error.message}`);
+      return 1;
+    }
+    if (error instanceof Error && 'code' in error && 'path' in error && typeof error.code === 'string' && ['EACCES', 'EPERM', 'EROFS', 'ENOTDIR', 'EISDIR', 'ENOSPC'].includes(error.code)) {
+      io.err(`astraeon: could not write ${String(error.path)} (${error.code}).`);
       return 1;
     }
     if (error instanceof TypeError && 'code' in error && error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') {

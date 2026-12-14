@@ -37,9 +37,12 @@ node packages/cli/bin/astraeon.mjs render \
 - An existing file is not overwritten: choose another name rather than adding `--force`, unless the
   person asked to replace it.
 - Exit code 2 means the request was wrong (the message says what to fix); 1 means it failed.
+- Dates from 1900 to 2050. Titles (up to 60 characters) and place names in Latin script only.
+- The map itself is printed in Spanish for now (date, cardinal points, planet and constellation
+  names); tell the person before they print it.
 
 For an engraved piece use `engrave` with `--out file.svg` or `file.dxf`, `--level`
-(`minimal`, `constellation`, `celestial`, `atlas`) and, for the back, `--side back` with
+(`minimal`, `constellation`, `celestial`) and, for the back, `--side back` with
 `--back-initials`, `--back-name`, `--back-date` or `--back-place`.
 
 If the Astraeon MCP server is connected, prefer its tools (`render_star_map`, `engrave_star_map`):
