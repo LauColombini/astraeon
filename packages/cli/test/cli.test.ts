@@ -150,6 +150,20 @@ describe('listings and data', () => {
 });
 
 describe('astraeon engrave', () => {
+  it('writes a simulated picture of the piece next to the fabrication file when asked', async () => {
+    const dir = workDir();
+    const cli = io();
+    const moment = ['--date', '2021-11-20', '--time', '18:00', '--tz', 'Europe/Madrid', '--lat', '40.4168', '--lon', '-3.7038'];
+    expect(await run(['engrave', ...moment, '--back-initials', 'L & M', '--out', join(dir, 'p.dxf'), '--preview', join(dir, 'p.png')], cli)).toBe(0);
+    expect(cli.stdout).toEqual([join(dir, 'p.dxf'), join(dir, 'p.png')]);
+    expect(readFileSync(join(dir, 'p.png')).subarray(1, 4).toString('latin1')).toBe('PNG');
+    expect(cli.stderr.join('\n')).toMatch(/simulation of the engraved piece, not a photograph/);
+    // Not a PNG name, or a file that is already there: refused before writing anything.
+    expect(await run(['engrave', ...moment, '--out', join(dir, 'q.dxf'), '--preview', join(dir, 'q.jpg')], cli)).toBe(2);
+    expect(await run(['engrave', ...moment, '--out', join(dir, 'r.dxf'), '--preview', join(dir, 'p.png')], cli)).toBe(2);
+    expect(existsSync(join(dir, 'q.dxf')) || existsSync(join(dir, 'r.dxf'))).toBe(false);
+  });
+
   const MOMENT = ['--date', '1997-05-06', '--time', '22:00', '--tz', 'America/Argentina/Buenos_Aires', '--lat', '-34.6037', '--lon', '-58.3816'];
 
   it('writes fabrication files in DXF and SVG, front and back, and says what they are not', async () => {

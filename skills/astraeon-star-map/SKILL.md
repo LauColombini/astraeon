@@ -45,7 +45,9 @@ node packages/cli/bin/astraeon.mjs render \
 
 For an engraved piece use `engrave` with `--out file.svg` or `file.dxf`, `--level`
 (`minimal`, `constellation`, `celestial`) and, for the back, `--side back` with
-`--back-initials`, `--back-name`, `--back-date` or `--back-place`.
+`--back-initials`, `--back-name`, `--back-date` or `--back-place`. Add `--preview piece.png`
+to get a simulated picture of the piece (both sides) and show it to the person before they make
+anything: it is a simulation, not a photograph.
 
 If the Astraeon MCP server is connected, prefer its tools (`render_star_map`, `engrave_star_map`):
 they take the same information.

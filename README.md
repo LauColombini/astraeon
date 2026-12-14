@@ -73,15 +73,28 @@ After `npm install`, `npx astraeon` is the same command. `npx astraeon help` lis
 
 `ASTRAEON_DATA_DIR` changes where the star catalogue is kept (by default, your user cache folder).
 
-## Fabrication files
+## Engraving: files for laser machines
+
+Astraeon is not only for paper. The same sky can be engraved on a small piece of metal (a pendant,
+a tag, a charm), and the tool writes the file a laser engraver needs:
+
+- **DXF** (R12, millimetres): the format that the software of fibre and galvo lasers imports.
+- **SVG** (millimetres): the format that the software of diode and CO2 lasers usually takes, and
+  that any vector editor opens.
+
+Both carry the same geometry: stars as filled dots on one layer and constellation lines on another,
+at real size, not mirrored.
 
 ```bash
 node packages/cli/bin/astraeon.mjs engrave \
-  --date 2000-01-01 --time 00:00 --tz Europe/London --lat 51.4779 --lon -0.0015 \
-  --level celestial --reference --out pendant-front.dxf
+  --date 2021-11-20 --time 18:00 --tz Europe/Madrid --lat 40.4168 --lon -3.7038 \
+  --profile pendant-circle-25-steel-polished --level celestial \
+  --back-initials "L & M" --back-date "20 · 11 · 2021" --back-place "Madrid" \
+  --out pendant-front.dxf --preview pendant.png
 ```
 
-<img src="docs/images/engraving-front.svg" width="260" alt="Engraving layout for a 25 mm round piece">
+That writes the file for the machine and, with `--preview`, a simulated picture of the piece to look
+at before making anything. `--side back` writes the file for the back.
 
 `engrave` composes the same sky for a small piece (round, 20 to 30 mm, or heart, 20 or 25 mm) and writes SVG or
 DXF in millimetres, with fills and lines on separate layers. `astraeon profiles` lists the pieces.
@@ -89,7 +102,9 @@ DXF in millimetres, with fills and lines on separate layers. `astraeon profiles`
 - The files describe **geometry only**. Power, speed and number of passes depend on your machine
   and your material, and are deliberately not included.
 - The built-in pieces are nominal shapes, not measured parts. Measure your blank and test on scrap.
-- The `REFERENCE` layer (outline, safe area) is for inspection: do not engrave it.
+- The preview is a computer simulation, not a photograph: real metal, real machines and real
+  finishes will look different.
+- `--reference` adds a `REFERENCE` layer (outline, safe area) for inspection: do not engrave it.
 - The command prints warnings about the piece (for instance, lines closer together than
   recommended). They do not stop the file from being written: read them before engraving.
 
@@ -121,12 +136,27 @@ What it can and cannot do on your machine:
 `skills/astraeon-star-map` is an Agent Skill that teaches an agent how to ask for the moment and
 the place and how to use the command line.
 
+### Where engraving can grow
+
+This part is young and built to be extended. The pieces are plain data
+(`packages/render-engine/src/jewelry/profiles.ts`): shape, size, margins and the smallest dot, line
+and text a finish allows. The sky, the checks and the writers of each format are separate steps, so
+each of these can be added without touching the others:
+
+- **Measured pieces.** Today every piece is a nominal shape. A profile measured on a real blank,
+  with its hole and its safe area, is the most useful contribution.
+- **More shapes and sizes**: tags, bars, rings, coins.
+- **More materials and finishes**, each with limits tested on a real machine.
+- **More formats**, if a machine needs one that DXF and SVG do not cover.
+
+Machine settings (power, speed, passes) will stay out: they depend on each machine and material.
+
 ## What works today
 
 | | Status |
 |---|---|
 | Star maps to PDF, PNG and SVG from the command line | Works; covered by tests |
-| Engraving files, SVG and DXF | Works; DXF checked with ezdxf (reads and audits clean). Not yet opened in LightBurn, Inkscape, LibreCAD or run on a real machine |
+| Engraving files, SVG and DXF, with a simulated picture of the piece | Works; DXF checked with ezdxf (reads and audits clean). Not yet opened in LightBurn, Inkscape, LibreCAD or run on a real machine |
 | MCP server over stdio | Works with the official SDK client and inside Claude Code (one real session: a map and a refused path). Other agent applications untried |
 | Maps with two skies (`--date2`, `--tz2`, `--lat2`, `--lon2`) | Works from the command line and in the MCP server (`second_sky`) |
 | Maps in English or Spanish (`--lang`) | Works. Design names and summaries are listed in English only |

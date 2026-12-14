@@ -1,6 +1,6 @@
 import { AstroInputError, type StarCatalog } from '@astraeon/astro-engine';
-import { DESIGNS_EN, FORMATS, UsageError, defaultCatalog, clockNote, describeAstroError, describePiece, engrave, renderMap } from '@astraeon/cli';
-import { STAR_CATALOG_CREDIT, StarCatalogError, defaultDataDirectory } from '@astraeon/poster-export';
+import { DESIGNS_EN, FORMATS, PREVIEW_DPI, UsageError, defaultCatalog, clockNote, describeAstroError, describePiece, engrave, renderMap } from '@astraeon/cli';
+import { STAR_CATALOG_CREDIT, StarCatalogError, defaultDataDirectory, exportPng } from '@astraeon/poster-export';
 import { BACK_TEXT_LIMITS, DEFAULT_MANUFACTURING_PROFILES, POSTER_SIZES, POSTER_STYLES, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -61,6 +61,7 @@ const EngraveInput = z.strictObject({
   back_place: z.string().max(BACK_TEXT_LIMITS.place).optional(),
   format: z.enum(['svg', 'dxf']).default('svg'),
   reference_layer: z.boolean().default(false).describe('Add the outline and safe-area layer, for inspection only.'),
+  preview: z.boolean().default(true).describe('Also write a PNG that simulates how the engraved piece would look (both sides if there is a back). Show it to the person before they make anything.'),
   file_name: fileName,
 });
 
@@ -211,7 +212,7 @@ export function createServer(options: ServerOptions): McpServer {
           ...(input.back_place !== undefined && { place: input.back_place }),
         };
         if (input.side === 'back' && Object.keys(back).length === 0) throw new UsageError('The back side needs some text: back_initials, back_name, back_date or back_place.');
-        const { file, notes } = engrave(
+        const { file, preview, notes } = engrave(
           {
             local: `${input.date}T${input.time ?? '00:00'}`,
             timeZone: input.time_zone,
@@ -228,7 +229,10 @@ export function createServer(options: ServerOptions): McpServer {
           await stars(),
         );
         const path = writeOutput(options.outputDir, name, input.format, file);
-        return text([`Wrote ${path}.`, ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'));
+        const picture = input.preview ? writeOutput(options.outputDir, `${name}-preview`, 'png', await exportPng(preview, { dpi: PREVIEW_DPI, includeBleed: false })) : null;
+        return text(
+          [`Wrote ${path}.`, ...(picture === null ? [] : [`Wrote ${picture}: a computer simulation of the engraved piece (not a photograph), to show the person before making it.`]), ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'),
+        );
       }),
   );
 

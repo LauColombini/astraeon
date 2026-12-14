@@ -111,9 +111,13 @@ describe('astraeon-mcp', () => {
     expect(front.error, front.text).toBe(false);
     expect(front.text).toMatch(/Power, speed and passes .* are not included/);
     expect(readFileSync(join(out, 'engraving-front-1997-05-06.dxf'), 'utf8')).toContain('ENGRAVE_FILL');
-    const back = await call(client, 'engrave_star_map', { ...MOMENT, side: 'back', back_initials: 'L & M' });
+    // A simulated picture comes with it by default, and says what it is.
+    expect(front.text).toMatch(/simulation of the engraved piece \(not a photograph\)/);
+    expect(readFileSync(join(out, 'engraving-front-1997-05-06-preview.png')).subarray(1, 4).toString('latin1')).toBe('PNG');
+    const back = await call(client, 'engrave_star_map', { ...MOMENT, side: 'back', back_initials: 'L & M', preview: false });
     expect(back.error, back.text).toBe(false);
     expect(readFileSync(join(out, 'engraving-back-1997-05-06.svg'), 'utf8')).toMatch(/^<\?xml|^<svg/);
+    expect(existsSync(join(out, 'engraving-back-1997-05-06-preview.png'))).toBe(false);
   });
 });
 

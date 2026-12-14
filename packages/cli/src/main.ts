@@ -52,6 +52,7 @@ Engrave options (fabrication files for laser, CNC or plotter; geometry only):
   --back-initials, --back-name, --back-date, --back-place <text>
   --format svg|dxf           Default: taken from the --out extension
   --reference                Add the outline and safe-area layer (inspection only)
+  --preview <file.png>       Also write a simulated picture of the engraved piece
 
 The star catalogue (Hipparcos, ESA 1997) is not shipped with Astraeon: it is
 downloaded once from its official source, verified, and cached on this machine.
@@ -138,15 +139,27 @@ async function render(argv: readonly string[], io: CliIo): Promise<number> {
   return 0;
 }
 
+/** A 25 mm piece comes out about 900 px wide: enough to judge the design on a screen. */
+export const PREVIEW_DPI = 600;
+
 async function engraveCommand(argv: readonly string[], io: CliIo): Promise<number> {
   const request = parseEngraveArgs(argv);
   const target = resolve(request.out);
   if (existsSync(target) && !request.force) throw new UsageError(`${target} already exists. Pass --force to overwrite it.`);
   const stars = await (io.catalog ?? defaultCatalog)({ ...(request.catalogFile !== undefined && { localFile: request.catalogFile }), allowDownload: !request.offline, onProgress: io.err });
-  const { file, notes } = engrave(request, stars.catalog);
+  const previewTarget = request.preview === undefined ? null : resolve(request.preview);
+  if (previewTarget !== null && !/\.png$/i.test(previewTarget)) throw new UsageError('--preview must be a .png file.');
+  if (previewTarget !== null && existsSync(previewTarget) && !request.force) throw new UsageError(`${previewTarget} already exists. Pass --force to overwrite it.`);
+  const { file, preview, notes } = engrave(request, stars.catalog);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, file);
   io.out(target);
+  if (previewTarget !== null) {
+    mkdirSync(dirname(previewTarget), { recursive: true });
+    writeFileSync(previewTarget, await exportPng(preview, { dpi: PREVIEW_DPI, includeBleed: false }));
+    io.out(previewTarget);
+    io.err('The preview is a computer simulation of the engraved piece, not a photograph.');
+  }
   for (const note of notes) io.err(note);
   io.err(`Star data: ${STAR_CATALOG_CREDIT}`);
   return 0;

@@ -1,7 +1,7 @@
 import { describeIssue, describePiece } from './english.ts';
 import { buildClientSky, fromClientSky, resolveCivilTime, type StarCatalog } from '@astraeon/astro-engine';
 import { loadFontLibrary, loadSkyDataWith } from '@astraeon/poster-export';
-import { DEFAULT_MANUFACTURING_PROFILES, composeJewelry, exportSheetDxf, exportSheetSvg, findManufacturingProfile, validateJewelry, type BackTextRole, type DetailLevel } from '@astraeon/render-engine';
+import { DEFAULT_MANUFACTURING_PROFILES, composeJewelry, exportSheetDxf, exportSheetSvg, findManufacturingProfile, renderJewelryPreview, validateJewelry, type Scene, type BackTextRole, type DetailLevel } from '@astraeon/render-engine';
 import { parseArgs } from 'node:util';
 import { UsageError, joinNegativeNumbers, parseMoment, type Moment } from './args.ts';
 
@@ -22,6 +22,8 @@ export interface EngraveSpec extends Moment {
 
 export interface EngraveRequest extends EngraveSpec {
   readonly out: string;
+  /** Where to write the simulated picture of the piece, if asked. */
+  readonly preview: string | undefined;
   readonly force: boolean;
   readonly catalogFile: string | undefined;
   readonly offline: boolean;
@@ -53,6 +55,7 @@ export function parseEngraveArgs(argv: readonly string[]): EngraveRequest {
         'back-place': { type: 'string' },
         format: { type: 'string' },
         reference: { type: 'boolean' },
+        preview: { type: 'string' },
         out: { type: 'string', short: 'o' },
         force: { type: 'boolean' },
         'catalog-file': { type: 'string' },
@@ -85,6 +88,7 @@ export function parseEngraveArgs(argv: readonly string[]): EngraveRequest {
     back,
     format,
     reference: values.reference ?? false,
+    preview: values.preview,
     out: values.out,
     force: values.force ?? false,
     catalogFile: values['catalog-file'],
@@ -97,6 +101,8 @@ const mm = (value: number): string => String(Math.round(value * 100) / 100);
 
 export interface EngraveResult {
   readonly file: string;
+  /** A picture of how the engraved piece would look: a computer simulation, in millimetres. Rasterise it with `exportPng`. */
+  readonly preview: Scene;
   /** Lines for the person: what the file is and is not. */
   readonly notes: readonly string[];
 }
@@ -127,7 +133,10 @@ export function engrave(request: EngraveSpec, stars: StarCatalog): EngraveResult
       .slice(0, 5)
       .map((w) => `Warning ${describeIssue(w)}.`),
   ];
-  return { file, notes };
+  // Both sides when the piece has a back; a 10 mm bar under it gives the real size.
+  const simulated = renderJewelryPreview(design, { side: design.back === null ? 'front' : 'both', scaleBar: true });
+  const preview: Scene = { ...simulated, title: `Simulation of ${describePiece(profile)}`, description: 'Computer-generated view of the engraved piece, not a photograph. The bar under the piece is 10 mm.' };
+  return { file, preview, notes };
 }
 
 export function listProfiles(): string[] {

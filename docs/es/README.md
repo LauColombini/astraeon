@@ -43,10 +43,18 @@ El formato sale del nombre del archivo: `.pdf` (vectorial, el que conviene impri
 `.svg`. `astraeon help` muestra todas las opciones; `astraeon styles` y `astraeon sizes` listan los
 diseños y los tamaños. Si no sabés la hora, no pongas `--time`: el mapa no la imprime.
 
-## Archivos para fabricar
+## Grabado: archivos para máquinas láser
 
-`astraeon engrave` compone el mismo cielo para una pieza chica (redonda, de 20 a 30 mm, o corazón, de 20 o 25 mm)
-y escribe SVG o DXF en milímetros. `astraeon profiles` lista las piezas.
+Astraeon no es solo para papel. El mismo cielo se puede grabar en una pieza chica de metal (un dije,
+una chapa), y la herramienta escribe el archivo que necesita la grabadora láser: **DXF** (el que
+importa el software de los láseres de fibra) o **SVG** (el que suelen tomar los de diodo y CO2), los
+dos en milímetros y a tamaño real.
+
+`astraeon engrave` compone el cielo para la pieza (redonda, de 20 a 30 mm, o corazón, de 20 o 25 mm);
+`astraeon profiles` lista las piezas, y `--preview pieza.png` agrega una imagen simulada para mirarla
+antes de fabricar nada. Las piezas son datos simples y cada paso está separado, así que sumar piezas
+medidas, formas, materiales o formatos no obliga a tocar el resto: el README en inglés dice por
+dónde.
 
 - Los archivos describen **solo geometría**. La potencia, la velocidad y las pasadas dependen de tu
   máquina y de tu material, y no se incluyen a propósito.
