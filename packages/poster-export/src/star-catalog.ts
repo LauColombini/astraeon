@@ -19,11 +19,12 @@ import process from 'node:process';
 import { gunzipSync } from 'node:zlib';
 
 /**
- * Dónde se publica `hip_main.dat` (catálogo I/239): CDS y, si no responde, el espejo oficial de
- * VizieR en el CfA (Harvard), que CDS lista en su sitio. Se prueban en orden; da igual cuál
- * responda porque el contenido se verifica contra el checksum. CDS no garantiza URLs estables: es configurable.
+ * Dónde se publica `hip_main.dat` (catálogo I/239): el espejo oficial de VizieR en el CfA (Harvard)
+ * y el CDS. Se prueban en orden y da igual cuál responda, porque el contenido se verifica contra el
+ * checksum. Va primero el CfA porque el archivo del CDS dejó de responder en esa ruta (diciembre de
+ * 2026); ninguno garantiza URLs estables, así que la lista es configurable (`ASTRAEON_HIP_MAIN_URL`).
  */
-export const HIP_MAIN_SOURCES: readonly string[] = ['https://cdsarc.cds.unistra.fr/ftp/cats/I/239/hip_main.dat', 'https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat'];
+export const HIP_MAIN_SOURCES: readonly string[] = ['https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat', 'https://cdsarc.cds.unistra.fr/ftp/cats/I/239/hip_main.dat'];
 /** SHA-256 del catálogo compacto que sale del `hip_main.dat` validado (la construcción es determinista). */
 export const STAR_CATALOG_SHA256 = 'ea27703edbacd30127eb78ca172d8df72c782366760e3f7bc64d712761b3fb57';
 /** Atribución que hay que mostrar donde se use el catálogo. */
@@ -64,7 +65,7 @@ export interface EnsureStarCatalogOptions {
 
 export type StarCatalogProgress =
   | { readonly phase: 'download'; readonly url: string; readonly receivedBytes: number; readonly totalBytes: number | null }
-  | { readonly phase: 'source-failed'; readonly url: string }
+  | { readonly phase: 'source-failed'; readonly url: string; readonly reason: string }
   | { readonly phase: 'verify' | 'build' | 'cached' };
 
 export interface EnsuredStarCatalog {
@@ -154,6 +155,21 @@ function inflateIfGzip(bytes: Buffer): Buffer {
   return bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes, { maxOutputLength: MAX_DOWNLOAD_BYTES }) : bytes;
 }
 
+/** Descomprime si hace falta y exige el checksum del `hip_main.dat` validado. */
+function verified(raw: Buffer): Buffer {
+  let data: Buffer;
+  try {
+    data = inflateIfGzip(raw);
+  } catch {
+    throw new StarCatalogError('CHECKSUM_MISMATCH', 'The file received is not valid gzip; it was discarded.');
+  }
+  const actual = sha256(data);
+  if (actual !== HIP_MAIN_SHA256) {
+    throw new StarCatalogError('CHECKSUM_MISMATCH', `The file is not the validated hip_main.dat (sha256 ${actual}, expected ${HIP_MAIN_SHA256}); it was discarded unused.`);
+  }
+  return data;
+}
+
 function manualHint(cacheDir: string): string {
   return `You can download hip_main.dat by hand (catalogue I/239 at CDS, or from https://www.cosmos.esa.int/web/hipparcos/catalogues) and import it with "astraeon data fetch --file hip_main.dat"; the result is kept in ${cacheDir}.`;
 }
@@ -189,18 +205,26 @@ export async function ensureStarCatalog(options: EnsureStarCatalogOptions = {}):
     const failures: string[] = [];
     let downloaded: Buffer | null = null;
     // Dos pasadas: los servidores de catálogos tienen caídas breves y un segundo intento suele alcanzar.
+    // Lo que llega se verifica acá mismo: un archivo cortado o equivocado cuenta como fuente caída.
+    const mismatches: StarCatalogError[] = [];
     for (let pass = 0; pass < 2 && downloaded === null; pass += 1) {
       for (const url of sources) {
         try {
-          downloaded = await download(url, options);
+          const received = verified(await download(url, options));
+          downloaded = received;
           break;
         } catch (error) {
-          failures.push(`${url}: ${error instanceof Error ? error.message : String(error)}`);
-          options.onProgress?.({ phase: 'source-failed', url });
+          const reason = error instanceof Error ? error.message : String(error);
+          if (error instanceof StarCatalogError && error.code === 'CHECKSUM_MISMATCH') mismatches.push(error);
+          failures.push(`${url}: ${reason}`);
+          options.onProgress?.({ phase: 'source-failed', url, reason });
         }
       }
     }
     if (downloaded === null) {
+      // Si todas respondieron pero con otro archivo, el problema no es la red: se dice tal cual.
+      const mismatch = mismatches.at(-1);
+      if (mismatch !== undefined && mismatches.length === failures.length) throw mismatch;
       throw new StarCatalogError('DOWNLOAD_FAILED', `Could not download the star catalogue (${[...new Set(failures)].join('; ')}). ${manualHint(cacheDir)}`);
     }
     raw = downloaded;
@@ -208,16 +232,8 @@ export async function ensureStarCatalog(options: EnsureStarCatalogOptions = {}):
   }
 
   options.onProgress?.({ phase: 'verify' });
-  let data: Buffer;
-  try {
-    data = inflateIfGzip(raw);
-  } catch {
-    throw new StarCatalogError('CHECKSUM_MISMATCH', 'The file received is not valid gzip; it was discarded.');
-  }
-  const actual = sha256(data);
-  if (actual !== HIP_MAIN_SHA256) {
-    throw new StarCatalogError('CHECKSUM_MISMATCH', `The file is not the validated hip_main.dat (sha256 ${actual}, expected ${HIP_MAIN_SHA256}); it was discarded unused.`);
-  }
+  // Lo descargado ya pasó por acá; un archivo local se verifica ahora, con el error a la vista.
+  const data = verified(raw);
 
   options.onProgress?.({ phase: 'build' });
   const { catalog } = buildStarCatalog(data.toString('latin1'));

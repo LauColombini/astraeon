@@ -1,6 +1,6 @@
 import type { FontKey, FontLibrary } from '../fonts.ts';
 import { fontMinStroke } from './font-metrics.ts';
-import { boundsOf, flattenPath, insidePolygonWithin } from './geometry.ts';
+import { boundsOf, densestCell, depositFilledArea, flattenPath, insidePolygonWithin } from './geometry.ts';
 import { zoneDistance } from './piece.ts';
 import type { BackTextRole, EngraveElement, JewelryIssue, JewelrySide, ManufacturingProfile, PieceGeometry, TextFaceInput, TextFaceReport } from './types.ts';
 
@@ -187,10 +187,13 @@ export function composeTextFace(input: TextFaceInput, piece: PieceGeometry, side
     if (overflow) continue;
     for (const offset of offsets) {
       const placed = place(lines, offset);
-      if (placed !== null) {
-        chosen = { scale, placed };
-        break;
-      }
+      if (placed === null) continue;
+      // Letras grandes y de trazo grueso pueden cargar una celda más de lo que el perfil admite:
+      // en ese caso no se corre el bloque, se prueba un tamaño menor.
+      const cells = new Map<string, number>();
+      for (const p of placed) depositFilledArea(p.d, cells);
+      if (densestCell(cells) <= e.maxLocalCoverage) chosen = { scale, placed };
+      break;
     }
   }
 

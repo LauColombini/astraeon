@@ -45,7 +45,7 @@ Render options:
   --catalog-file <path>      Use a hip_main.dat you already downloaded
   --offline                  Never download: fail if the catalogue is not cached
 
-Engrave options (fabrication files for laser, CNC or plotter; geometry only):
+Engrave options (files for a laser engraver; geometry only):
   --profile <id>             Piece (default: pendant-circle-25-steel-polished)
   --level <id>               minimal, constellation (default) or celestial
   --side front|back          front is the sky; back is text
@@ -74,7 +74,7 @@ export const defaultCatalog: NonNullable<CliIo['catalog']> = (options) =>
           const tenth = event.totalBytes === null ? 0 : Math.floor((event.receivedBytes / event.totalBytes) * 10);
           if (tenth > lastTenth && lastTenth !== -1 && tenth < 10) options.onProgress(`  ${String(tenth * 10)} %`);
           lastTenth = Math.max(lastTenth, tenth);
-        } else if (event.phase === 'source-failed') options.onProgress(`${new URL(event.url).host} did not answer; trying the next source …`);
+        } else if (event.phase === 'source-failed') options.onProgress(`${new URL(event.url).host} failed (${event.reason}); trying the next source …`);
         else if (event.phase === 'verify') options.onProgress('Verifying its checksum …');
         else if (event.phase === 'build') options.onProgress('Building the catalogue …');
       };
@@ -158,7 +158,7 @@ async function engraveCommand(argv: readonly string[], io: CliIo): Promise<numbe
     mkdirSync(dirname(previewTarget), { recursive: true });
     writeFileSync(previewTarget, await exportPng(preview, { dpi: PREVIEW_DPI, includeBleed: false }));
     io.out(previewTarget);
-    io.err('The preview is a computer simulation of the engraved piece, not a photograph.');
+    io.err('The preview is a computer simulation of the engraved piece, not a photograph. The bar under the piece is 10 mm.');
   }
   for (const note of notes) io.err(note);
   io.err(`Star data: ${STAR_CATALOG_CREDIT}`);

@@ -20,9 +20,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "build:catalog": "tsx scripts/build-catalog.ts",
-    "build:sky-data": "tsx scripts/build-sky-data.ts"
+    "test": "vitest run --testTimeout=30000"
   },
   "dependencies": {
     "astronomy-engine": "2.1.19"

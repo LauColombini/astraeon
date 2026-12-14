@@ -1,4 +1,4 @@
-import { boundsOf, circlePolygon, distanceToSegment, flattenPath, insidePolygonWithin, pointInPolygon, polygonArea, polylineLength, segmentDistance } from './geometry.ts';
+import { boundsOf, circlePolygon, densestCell, depositFilledArea, distanceToSegment, flattenPath, insidePolygonWithin, pointInPolygon, polygonArea, polylineLength, segmentDistance } from './geometry.ts';
 import { buildPiece, zoneDistance } from './piece.ts';
 import { JEWELRY_RENDERER_VERSION } from './profiles.ts';
 import type { EngraveElement, JewelryDesign, JewelryIssue, JewelryIssueCode, JewelrySide, JewelryValidation, ManufacturingProfile, PieceFace, Point } from './types.ts';
@@ -250,24 +250,12 @@ export function validateFace(engrave: readonly EngraveElement[], face: PieceFace
         deposit((p.x + q.x) / 2, (p.y + q.y) / 2, len * el.width);
       }
     } else {
-      const contours = flattenPath(el.d, 0.01);
-      const b = boundsOf(contours.flat());
-      const step = 0.06;
-      for (let y = b.y0 + step / 2; y < b.y1; y += step) {
-        for (let x = b.x0 + step / 2; x < b.x1; x += step) {
-          let inside = false;
-          for (const c of contours) if (pointInPolygon(c, x, y)) inside = !inside;
-          if (inside) {
-            covered += step * step;
-            deposit(x, y, step * step);
-          }
-        }
-      }
+      covered += depositFilledArea(el.d, cells);
     }
   }
   const coverage = covered / engraveAreaMm2;
   if (coverage > e.maxCoverage) add('DENSITY_EXCESSIVE', 'error', `Cobertura de ${(coverage * 100).toFixed(1)} %: el máximo es ${(e.maxCoverage * 100).toFixed(0)} %.`, { value: coverage, limit: e.maxCoverage });
-  const local = Math.max(0, ...cells.values()) / 4;
+  const local = densestCell(cells);
   if (local > e.maxLocalCoverage) add('LOCAL_DENSITY_EXCESSIVE', 'error', `Una zona de 2 × 2 mm queda marcada en un ${(local * 100).toFixed(0)} % (máximo ${(e.maxLocalCoverage * 100).toFixed(0)} %).`, { value: local, limit: e.maxLocalCoverage });
   const features = engrave.reduce((s, el) => s + (el.kind === 'area' ? flattenPath(el.d, 0.05).length : 1), 0);
   const perCm2 = features / (engraveAreaMm2 / 100);

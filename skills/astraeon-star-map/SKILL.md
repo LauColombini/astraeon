@@ -37,7 +37,10 @@ node packages/cli/bin/astraeon.mjs render \
 - An existing file is not overwritten: choose another name rather than adding `--force`, unless the
   person asked to replace it.
 - Exit code 2 means the request was wrong (the message says what to fix); 1 means it failed.
-- Dates from 1900 to 2050. Titles (up to 60 characters) and place names in Latin script only.
+- Dates from 1900 to 2050. Titles (up to 60 characters) and place names (up to 80) in Latin script
+  only.
+- Without a time the map uses 00:00, the very start of that date. If the person means "that
+  night", ask for an approximate time.
 - The map prints its own words (date, cardinal points, planet, Moon and constellation names) in
   English by default; pass `--lang es` for Spanish. Use the language of the person the map is for.
 - If the command prints a note about the clock time (a time skipped or repeated by a daylight-saving
@@ -47,7 +50,10 @@ For an engraved piece use `engrave` with `--out file.svg` or `file.dxf`, `--leve
 (`minimal`, `constellation`, `celestial`) and, for the back, `--side back` with
 `--back-initials`, `--back-name`, `--back-date` or `--back-place`. Add `--preview piece.png`
 to get a simulated picture of the piece (both sides) and show it to the person before they make
-anything: it is a simulation, not a photograph.
+anything: it is a simulation, not a photograph. Each run writes one side: run again with
+`--side back` for the other file. Add `--reference` so the file has the outline of the piece to
+align it, and tell the person that layer is not to be engraved. Pass on every warning the command
+prints.
 
 If the Astraeon MCP server is connected, prefer its tools (`render_star_map`, `engrave_star_map`):
 they take the same information.

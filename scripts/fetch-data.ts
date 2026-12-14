@@ -21,7 +21,7 @@ const ensured = await ensureStarCatalog({
   ...(localFile !== undefined && { localFile }),
   onProgress: (event) => {
     if (event.phase === 'source-failed') {
-      console.error(`${new URL(event.url).host} did not answer; trying the next source …`);
+      console.error(`${new URL(event.url).host} failed (${event.reason}); trying the next source …`);
       return;
     }
     if (event.phase !== 'download') {

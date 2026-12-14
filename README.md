@@ -32,9 +32,9 @@ print-ready star map: vector PDF, high-resolution PNG or SVG.
 </p>
 
 Twelve of the 38 designs, each with the real sky of a real night: New York as Armstrong stepped onto
-the Moon, Berlin the night the Wall fell, Buenos Aires the night of the third World Cup, and a few
+the Moon, Berlin the night the Wall fell, Buenos Aires the night Argentina won its third World Cup, and a few
 that only matter to two people. Some are printed in English and some in Spanish (`--lang es`).
-Every image was made with the commands below; nothing is retouched.
+Every image was made with this tool; nothing is retouched.
 
 ## Why this exists
 
@@ -49,6 +49,9 @@ to all of us.
 So here is the whole thing, open: the astronomy, the designs, a command line, and a server for AI
 agents. Anyone can make their own map, on their own computer, for free, and print it or engrave it
 wherever they like. No account, no watermark, no checkout.
+
+There is also a free website built on this engine. Its pages and accounts are not in this
+repository; everything that computes and draws the sky is.
 
 > Pre-release. Interfaces may change, nothing is published to npm yet, and the tools run from
 > source. [Leer en español](docs/es/README.md).
@@ -75,7 +78,19 @@ The map is printed in English by default: the date, the cardinal points and the 
 Moon phases and constellations (the official Latin names). `--lang es` prints it in Spanish. Your own
 title, place and dedication are printed exactly as you write them, in either case.
 
-`ASTRAEON_DATA_DIR` changes where the star catalogue is kept (by default, your user cache folder).
+### Getting the inputs right
+
+- **Coordinates.** Decimal degrees, south and west negative. Any map application shows them when
+  you right-click a spot; two decimals are plenty for a city.
+- **Time zone.** An IANA name such as `Europe/Madrid` or `America/Argentina/Buenos_Aires`, not an
+  offset like `+01:00`: the zone knows the daylight-saving rules of that year, an offset does not.
+- **Time.** Local clock time at that place. Without `--time` the map prints no time and uses 00:00,
+  the very start of that date (not the night that follows it). The sky is drawn as it was above the
+  place at that moment, by day too: the stars are there, the Sun just hides them.
+- **Size.** `--size` takes a paper size (`npx astraeon sizes`; A4, A3, 50×70 cm and others). The PDF
+  is vector, so it is sharp at any size.
+- **Printing.** Send the PDF to a print shop or a home printer at 100 % scale. If the shop asks for
+  bleed, add `--bleed` (3 mm on each side). For a PNG, `--dpi 300` is the usual print resolution.
 
 ## Engraving: files for laser machines
 
@@ -86,8 +101,10 @@ a tag, a charm), and the tool writes the file a laser engraver needs:
 - **SVG** (millimetres): the format that the software of diode and CO2 lasers usually takes, and
   that any vector editor opens.
 
-Both carry the same geometry: stars as filled dots on one layer and constellation lines on another,
-at real size, not mirrored.
+Both describe the same drawing at real size, not mirrored, with stars and constellation lines on
+separate layers. They differ in one thing: in the SVG the stars are filled shapes and the lines have
+their width; in the DXF the stars are closed outlines (fill or hatch that layer in your laser
+software) and the lines are centre lines without width.
 
 ```bash
 node packages/cli/bin/astraeon.mjs engrave \
@@ -97,30 +114,41 @@ node packages/cli/bin/astraeon.mjs engrave \
   --out pendant-front.dxf --preview pendant.png
 ```
 
-That writes the file for the machine and, with `--preview`, a simulated picture of the piece to look
-at before making anything. `--side back` writes the file for the back.
+That writes the file for the front and, with `--preview`, a simulated picture of the piece (both
+sides) to look at before making anything. Run it again with `--side back --out pendant-back.dxf` for
+the file of the back.
 
-`engrave` composes the same sky for a small piece (round, 20 to 30 mm, or heart, 20 or 25 mm) and writes SVG or
-DXF in millimetres, with fills and lines on separate layers. `astraeon profiles` lists the pieces.
+The pieces are round (20, 25 or 30 mm) or heart-shaped (20 or 25 mm), in three steel finishes;
+`npx astraeon profiles` lists them. `--level` chooses how much sky is engraved: `minimal`,
+`constellation` or `celestial`.
 
 - The files describe **geometry only**. Power, speed and number of passes depend on your machine
   and your material, and are deliberately not included.
 - The built-in pieces are nominal shapes, not measured parts. Measure your blank and test on scrap.
 - The preview is a computer simulation, not a photograph: real metal, real machines and real
   finishes will look different.
-- `--reference` adds a `REFERENCE` layer (outline, safe area) for inspection: do not engrave it.
+- Without `--reference` the file holds only the stars and lines, with no outline of the piece. Add
+  `--reference` to get a `REFERENCE` layer (outline, safe area) to align the drawing on your blank,
+  and set that layer not to engrave.
 - The command prints warnings about the piece (for instance, lines closer together than
   recommended). They do not stop the file from being written: read them before engraving.
 
 ### Where engraving can grow
 
-This part is young and built to be extended. The pieces are plain data
-(`packages/render-engine/src/jewelry/profiles.ts`): shape, size, margins and the smallest dot, line
-and text a finish allows. The sky, the checks and the writers of each format are separate steps, so
-each of these can be added without touching the others:
+This part is young. What makes it possible to extend:
 
-- **Measured pieces.** Today every piece is a nominal shape. A profile measured on a real blank,
-  with its hole and its safe area, is the most useful contribution.
+- The pieces are data, not code paths: a shape, a size, margins, and the smallest dot, line and
+  text each finish allows. They are generated in `packages/render-engine/src/jewelry/profiles.ts`,
+  and their English names are in `packages/cli/src/english.ts`.
+- Composing the sky for a piece, checking it against the piece's limits, and writing each format
+  are separate steps (`compose.ts`, `validate.ts`, `export-svg.ts`, `export-dxf.ts`).
+
+Be warned that this code is older than the rest: its comments are in Spanish and the folder is
+still called `jewelry`. What would help most:
+
+- **Measured pieces.** Every piece today is a nominal shape without a hole. A profile measured on a
+  real blank, with its hole and its safe area, is the most useful contribution
+  (there is an issue template for it).
 - **More shapes and sizes**: tags, bars, rings, coins.
 - **More materials and finishes**, each with limits tested on a real machine.
 - **More formats**, if a machine needs one that DXF and SVG do not cover.
@@ -128,6 +156,14 @@ each of these can be added without touching the others:
 Machine settings (power, speed, passes) will stay out: they depend on each machine and material.
 
 ## For AI agents
+
+There are three ways in, depending on the agent:
+
+- **An agent that works in this repository** (a coding agent): [`AGENTS.md`](AGENTS.md) tells it how
+  to set up, make a map and check its work.
+- **An agent with a shell**: the Agent Skill in `skills/astraeon-star-map` teaches it what to ask the
+  person and how to run the command line.
+- **An agent that speaks MCP**: the local server below.
 
 `packages/mcp` is a local [Model Context Protocol](https://modelcontextprotocol.io) server (stdio).
 It gives an agent four tools: `list_designs`, `star_catalog_status`, `render_star_map` and
@@ -144,6 +180,16 @@ It gives an agent four tools: `list_designs`, `star_catalog_status`, `render_sta
 }
 ```
 
+In Claude Code the same thing is one command:
+
+```bash
+claude mcp add astraeon -- node /absolute/path/to/astraeon/packages/mcp/bin/astraeon-mcp.mjs --output-dir /absolute/path/to/maps
+```
+
+Then ask in plain words: *"Make a star map of Madrid on 20 November 2021 at 18:00, in Spanish"*.
+The agent resolves the place to coordinates and a time zone, calls `render_star_map` and tells you
+where the file is.
+
 What it can and cannot do on your machine:
 
 - It writes only inside `--output-dir`. The agent chooses a file name, never a folder; names with
@@ -151,9 +197,6 @@ What it can and cannot do on your machine:
 - Inputs are validated against closed schemas: unknown fields are rejected.
 - It makes no network requests except the one-time catalogue download (disable it with `--offline`).
 - It runs one job at a time.
-
-`skills/astraeon-star-map` is an Agent Skill that teaches an agent how to ask for the moment and
-the place and how to use the command line.
 
 ## What works today
 
@@ -183,8 +226,13 @@ the place and how to use the command line.
 
 Astraeon uses the Hipparcos Catalogue (ESA, 1997). ESA distributes it under CC BY-NC 3.0 IGO, a
 non-commercial licence, so it is not part of this repository or of its packages. The tools download
-it once from its official source (CDS, or the VizieR mirror at CfA), verify its SHA-256 and keep a
-compact copy in your user cache. After that everything works offline.
+it once from the VizieR archive (its mirror at CfA Harvard, or CDS in Strasbourg), verify its
+SHA-256 and keep a compact copy in your user cache. After that everything works offline.
+
+`ASTRAEON_DATA_DIR` changes where that copy is kept. If neither server answers, download
+`hip_main.dat` from any VizieR mirror (catalogue I/239) and run `npx astraeon data fetch --file
+hip_main.dat`: the checksum is verified the same way. `ASTRAEON_HIP_MAIN_URL` sets another address
+to download from.
 
 If you use maps made with Astraeon commercially, complying with the catalogue's licence is your
 responsibility. Credit: ESA.
@@ -197,7 +245,7 @@ tolerances are in `packages/astro-engine/test/tolerances.ts` and the tests fail 
 
 Star positions have the same kind of test, but **it does not run in this repository**: its
 reference rows derive from Hipparcos, so they are not included, and those 48 cases are skipped
-here and in CI. They can be regenerated with `tools/reference`.
+here and in CI. [`tools/reference`](tools/reference/README.md) says how to regenerate them.
 
 ## Sample images
 

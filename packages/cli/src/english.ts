@@ -1,12 +1,12 @@
 /**
- * English wording for what the engine describes in Spanish (it also serves a Spanish website):
+ * English wording for what the engine describes in Spanish (its first language):
  * design names and summaries, engraving checks and piece names. Only words: nothing here changes
  * what is drawn.
  */
 import type { JewelryIssue, ManufacturingProfile, StyleId } from '@astraeon/render-engine';
 
 export const DESIGNS_EN: Readonly<Record<StyleId, { readonly name: string; readonly summary: string }>> = {
-  'celestial-noir': { name: 'Celestial Noir', summary: 'Deep black, ivory and plenty of air. Only the essential.' },
+  'celestial-noir': { name: 'Celestial Noir', summary: 'Deep black, ivory and generous margins. Only the essential.' },
   'ivory-atlas': { name: 'Ivory Atlas', summary: 'Ivory paper and ink. Editorial, with names and the feel of an atlas.' },
   'midnight-blue': { name: 'Midnight Blue', summary: 'Midnight blue and silver, a double frame and the title on top, like a framed print.' },
   'pure-white': { name: 'Pure White', summary: 'White, black ink and nothing else: a small sky surrounded by silence.' },

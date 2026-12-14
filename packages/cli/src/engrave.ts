@@ -125,6 +125,8 @@ export function engrave(request: EngraveSpec, stars: StarCatalog): EngraveResult
   const file = request.format === 'dxf' ? exportSheetDxf(face.sheet, { includeReference: request.reference }) : exportSheetSvg(face.sheet, { side: request.side, includeReference: request.reference, language: 'en' });
   const notes = [
     `Piece: ${describePiece(profile)} (${mm(face.sheet.width)} × ${mm(face.sheet.height)} mm). Units are millimetres; the top of the piece is up and nothing is mirrored.`,
+    ...(design.back === null ? [] : [`This file is the ${request.side} side. Run again with the other side to get its file.`]),
+    ...(request.reference ? [] : ['The file has no outline of the piece. Add the reference layer to align it in your laser software, and set that layer not to engrave.']),
     ...(validation.certified ? [] : ['This profile is a nominal shape, not a measured part: measure your blank, adjust if needed and test on scrap material first.']),
     'The file describes geometry only. Power, speed and passes depend on your machine and material and are not included.',
     ...(request.reference ? ['The REFERENCE layer (outline, safe area, alignment) is for inspection: do not engrave it.'] : []),
@@ -133,8 +135,9 @@ export function engrave(request: EngraveSpec, stars: StarCatalog): EngraveResult
       .slice(0, 5)
       .map((w) => `Warning ${describeIssue(w)}.`),
   ];
-  // Both sides when the piece has a back; a 10 mm bar under it gives the real size.
-  const simulated = renderJewelryPreview(design, { side: design.back === null ? 'front' : 'both', scaleBar: true });
+  // Both sides when the piece has a back; a 10 mm bar under it gives the real size. No ring or
+  // chain: the built-in pieces have no hole, and the picture should not suggest one.
+  const simulated = renderJewelryPreview(design, { side: design.back === null ? 'front' : 'both', scaleBar: true, bail: false });
   const preview: Scene = { ...simulated, title: `Simulation of ${describePiece(profile)}`, description: 'Computer-generated view of the engraved piece, not a photograph. The bar under the piece is 10 mm.' };
   return { file, preview, notes };
 }

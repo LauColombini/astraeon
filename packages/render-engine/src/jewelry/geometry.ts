@@ -341,3 +341,33 @@ export function boundsOf(points: readonly Point[]): { x0: number; y0: number; x1
   }
   return { x0, y0, x1, y1 };
 }
+
+/** Lado de la celda con la que se mide la densidad local, en mm. */
+export const DENSITY_CELL_MM = 2;
+
+/**
+ * Reparte en celdas de 2 × 2 mm el área que marca un contorno relleno y devuelve el total. Lo usan
+ * el validador y el compositor de texto, para que el segundo no proponga lo que el primero rechaza.
+ */
+export function depositFilledArea(d: string, cells: Map<string, number>): number {
+  const contours = flattenPath(d, 0.01);
+  const b = boundsOf(contours.flat());
+  const step = 0.06;
+  let covered = 0;
+  for (let y = b.y0 + step / 2; y < b.y1; y += step) {
+    for (let x = b.x0 + step / 2; x < b.x1; x += step) {
+      let inside = false;
+      for (const c of contours) if (pointInPolygon(c, x, y)) inside = !inside;
+      if (!inside) continue;
+      covered += step * step;
+      const key = `${Math.floor(x / DENSITY_CELL_MM)}:${Math.floor(y / DENSITY_CELL_MM)}`;
+      cells.set(key, (cells.get(key) ?? 0) + step * step);
+    }
+  }
+  return covered;
+}
+
+/** Fracción marcada de la celda más cargada. */
+export function densestCell(cells: ReadonlyMap<string, number>): number {
+  return Math.max(0, ...cells.values()) / (DENSITY_CELL_MM * DENSITY_CELL_MM);
+}

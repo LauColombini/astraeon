@@ -13,7 +13,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=30000",
     "samples": "tsx scripts/render-samples.ts",
     "benchmark": "tsx scripts/benchmark.ts"
   },

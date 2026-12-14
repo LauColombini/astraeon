@@ -146,7 +146,16 @@ export function parseRenderArgs(argv: readonly string[]): RenderRequest {
   const language = values.lang ?? 'en';
   if (!isLanguage(language)) throw new UsageError(`Unknown language "${language}". Use --lang ${LANGUAGES.join(' or ')}.`);
   if (extension !== undefined && isFormat(extension) && extension !== format) throw new UsageError(`--format ${format} does not match the extension of --out (.${extension}).`);
-  if ((values.title ?? '').length > TITLE_MAX) throw new UsageError(`--title is limited to ${String(TITLE_MAX)} characters so that no design cuts it.`);
+  for (const [flag, value, max] of [
+    ['--title', values.title, TITLE_MAX],
+    ['--place', values.place, PLACE_MAX],
+    ['--place2', values.place2, PLACE_MAX],
+    ['--dedication', values.dedication, DEDICATION_MAX],
+    ['--caption', values.caption, CAPTION_MAX],
+    ['--caption2', values.caption2, CAPTION_MAX],
+  ] as const) {
+    if (Array.from(value ?? '').length > max) throw new UsageError(`${flag} is limited to ${String(max)} characters so that no design cuts it.`);
+  }
   if (values.dpi !== undefined && format !== 'png') throw new UsageError('--dpi only applies to PNG: PDF and SVG are vector files.');
   const secondGiven = [values.date2, values.time2, values.tz2, values.lat2, values.lon2, values.place2, values.caption2].some((v) => v !== undefined);
   const twoSkies = POSTER_STYLES[style].skyCount === 2;
@@ -180,8 +189,11 @@ const isLanguage = (value: string): value is Language => LANGUAGES.some((l) => l
 
 /** Longest title the designs lay out without cutting it. */
 export const TITLE_MAX = 60;
+export const PLACE_MAX = 80;
+export const DEDICATION_MAX = 160;
+export const CAPTION_MAX = 60;
 
-/** The engine reports bad dates and places in Spanish (it also serves the website); the command line speaks English. */
+/** The engine reports bad dates and places in Spanish (its first language); the command line speaks English. */
 export function describeAstroError(error: AstroInputError): string {
   if (error.code === 'INVALID_TIME_ZONE') return 'Unknown time zone. Use an IANA name such as Europe/Madrid or America/Argentina/Buenos_Aires.';
   if (error.code === 'INVALID_LOCAL_TIME') return 'That date or time does not exist. Use a real calendar date (YYYY-MM-DD) and a 24 h time (HH:mm).';

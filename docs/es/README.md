@@ -40,7 +40,7 @@ node packages/cli/bin/astraeon.mjs render \
 ```
 
 El formato sale del nombre del archivo: `.pdf` (vectorial, el que conviene imprimir), `.png` o
-`.svg`. `astraeon help` muestra todas las opciones; `astraeon styles` y `astraeon sizes` listan los
+`.svg`. `npx astraeon help` muestra todas las opciones; `astraeon styles` y `astraeon sizes` listan los
 diseños y los tamaños. Si no sabés la hora, no pongas `--time`: el mapa no la imprime.
 
 ## Grabado: archivos para máquinas láser
@@ -67,7 +67,8 @@ dónde.
 `packages/mcp` es un servidor MCP local (stdio) con cuatro herramientas. Escribe únicamente dentro
 de la carpeta que le indiques con `--output-dir`, no pisa archivos, valida las entradas con esquemas
 cerrados y no usa la red salvo para la descarga única del catálogo (`--offline` la desactiva). La
-configuración está en el README en inglés. `skills/astraeon-star-map` es una skill para agentes.
+configuración está en el README en inglés. `skills/astraeon-star-map` es una skill para agentes. Si el agente trabaja dentro del repositorio,
+[`AGENTS.md`](../../AGENTS.md) le dice cómo preparar todo, hacer un mapa y revisar su trabajo.
 
 ## El catálogo estelar no viene incluido
 

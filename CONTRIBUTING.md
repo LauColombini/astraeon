@@ -26,6 +26,13 @@ Node.js 22.12 or newer. The sources are TypeScript and run directly, without a b
 - Strict TypeScript: no `any`, no `@ts-ignore`.
 - Keep pull requests focused, and add or update tests for behaviour you change.
 
+## Language
+
+The project was born in Spanish, and it shows: comments, test names and some internal messages in
+the engine are in Spanish. Everything a user reads (the command line, the MCP server, the
+documentation) is in English. New public text goes in English; you do not need to translate what is
+there, and issues and pull requests are welcome in either language.
+
 ## Fabrication files
 
 The engraving outputs (SVG and DXF) describe geometry only. Please do not add machine settings such

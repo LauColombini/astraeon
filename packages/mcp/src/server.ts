@@ -33,7 +33,7 @@ const fileName = z.string().min(1).max(80).optional().describe('File name withou
 
 const RenderInput = z.strictObject({
   ...moment,
-  place: z.string().max(80).default('').describe('Place name printed on the map.'),
+  place: z.string().max(80).default('').describe('Place name printed on the map. Latin script only.'),
   title: z.string().max(60).default('').describe('Main line printed on the map. Latin script only.'),
   dedication: z.string().max(160).default('').describe('Optional second line, smaller. Latin script only.'),
   style: z.string().default('celestial-noir').describe('Design id from list_designs. Designs marked with skies: 2 need second_sky.'),
@@ -55,10 +55,10 @@ const EngraveInput = z.strictObject({
   piece: z.string().default('pendant-circle-25-steel-polished').describe('Piece id from list_designs.'),
   level: z.enum(['minimal', 'constellation', 'celestial']).default('constellation').describe('How much of the sky is engraved. Each piece allows some levels only.'),
   side: z.enum(['front', 'back']).default('front').describe('front is the sky; back is text.'),
-  back_initials: z.string().max(BACK_TEXT_LIMITS.initials).optional(),
-  back_name: z.string().max(BACK_TEXT_LIMITS.name).optional(),
-  back_date: z.string().max(BACK_TEXT_LIMITS.date).optional(),
-  back_place: z.string().max(BACK_TEXT_LIMITS.place).optional(),
+  back_initials: z.string().max(BACK_TEXT_LIMITS.initials).optional().describe('Text engraved on the back: initials, e.g. "L & M". Latin script only.'),
+  back_name: z.string().max(BACK_TEXT_LIMITS.name).optional().describe('Text engraved on the back: a name or a word.'),
+  back_date: z.string().max(BACK_TEXT_LIMITS.date).optional().describe('Text engraved on the back: the date, written as the person wants it.'),
+  back_place: z.string().max(BACK_TEXT_LIMITS.place).optional().describe('Text engraved on the back: the place.'),
   format: z.enum(['svg', 'dxf']).default('svg'),
   reference_layer: z.boolean().default(false).describe('Add the outline and safe-area layer, for inspection only.'),
   preview: z.boolean().default(true).describe('Also write a PNG that simulates how the engraved piece would look (both sides if there is a back). Show it to the person before they make anything.'),
@@ -231,7 +231,7 @@ export function createServer(options: ServerOptions): McpServer {
         const path = writeOutput(options.outputDir, name, input.format, file);
         const picture = input.preview ? writeOutput(options.outputDir, `${name}-preview`, 'png', await exportPng(preview, { dpi: PREVIEW_DPI, includeBleed: false })) : null;
         return text(
-          [`Wrote ${path}.`, ...(picture === null ? [] : [`Wrote ${picture}: a computer simulation of the engraved piece (not a photograph), to show the person before making it.`]), ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'),
+          [`Wrote ${path}.`, ...(picture === null ? [] : [`Wrote ${picture}: a computer simulation of the engraved piece (not a photograph), to show the person before making it. The bar under the piece is 10 mm.`]), ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'),
         );
       }),
   );

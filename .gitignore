@@ -11,6 +11,7 @@ packages/astro-engine/data/stars.json
 packages/astro-engine/fixtures/faint-reference-stars.json
 hip_main.dat*
 /var/
+packages/*/var/
 /.venv-ref/
 __pycache__/
 

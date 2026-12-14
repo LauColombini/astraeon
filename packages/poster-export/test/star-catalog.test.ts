@@ -36,6 +36,21 @@ describe('catálogo estelar en el primer uso', () => {
     expect(existsSync(join(cacheDir, 'stars-hipparcos-v1.json'))).toBe(false);
   });
 
+  it('si una fuente entrega otro archivo, se descarta y se prueba la siguiente', async () => {
+    const asked: string[] = [];
+    const attempt = ensureStarCatalog({
+      cacheDir: tempDir(),
+      sources: ['https://a.invalid/x', 'https://b.invalid/x'],
+      fetch: (url) => {
+        const href = typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
+        asked.push(href);
+        return respond(new TextEncoder().encode(href.includes('a.invalid') ? 'no soy un catálogo' : ''), href.includes('a.invalid') ? 200 : 404)(url);
+      },
+    });
+    await expect(attempt).rejects.toMatchObject({ code: 'DOWNLOAD_FAILED', message: expect.stringMatching(/a\.invalid.*not the validated.*b\.invalid.*404/s) as unknown });
+    expect(asked.some((url) => url.includes('b.invalid'))).toBe(true);
+  });
+
   it('si ninguna fuente responde, el error dice cómo hacerlo a mano', async () => {
     const attempt = ensureStarCatalog({ cacheDir: tempDir(), sources: ['https://a.invalid/x', 'https://b.invalid/x'], fetch: respond(new Uint8Array(), 404) });
     await expect(attempt).rejects.toBeInstanceOf(StarCatalogError);
