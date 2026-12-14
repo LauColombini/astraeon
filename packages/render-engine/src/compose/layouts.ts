@@ -149,7 +149,7 @@ function dataTable(k: LayoutKit, cells: readonly (readonly [string, string])[], 
     let fittedSize = valueSize;
     while (fittedSize > valueSize * 0.7 && k.fonts.measure(value, valueFont, fittedSize) > maxWidth) fittedSize *= 0.95;
     k.draw({ text: label, font: 'sans-500', size: labelSize, color: style.inkSoft, tracking: 0.22 }, cellX, top + labelSize * 0.78, 'left');
-    k.draw({ text: value, font: valueFont, size: fittedSize, color: style.ink }, cellX, top + rowHeight - valueSize * 0.22, 'left');
+    k.draw({ text: value, font: valueFont, size: fittedSize, color: style.ink, maxWidth }, cellX, top + rowHeight - valueSize * 0.22, 'left');
     cursor += (natural[i] ?? 0) + spare;
   });
   return tableTop - 2.4 * u;
@@ -417,7 +417,7 @@ const cartouche: LayoutFn = (k) => {
   k.dedicationLines(1.9 * u * t.dedication.scale, boxW - 2 * pad, 3, { gap: 0.45 * u, opacity: 0.86 }).forEach((l, i) =>
     content.push(i === 0 && content.length > 0 ? { ...l, gapBefore: 1.4 * u } : l),
   );
-  k.metaLines(1.05 * u, 0.8 * u).forEach((l, i) => content.push(i === 0 && content.length > 0 ? { ...l, gapBefore: 2.2 * u } : l));
+  k.metaLines(1.05 * u, 0.8 * u).forEach((l, i) => content.push({ ...(i === 0 && content.length > 0 ? { ...l, gapBefore: 2.2 * u } : l), maxWidth: boxW - 2 * pad }));
   const boxH = k.heightOf(content) + 2 * pad;
   const boxTop = H - margin - boxH;
   const x0 = (W - boxW) / 2;

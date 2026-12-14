@@ -21,6 +21,8 @@ export interface Line {
   readonly tracking?: number;
   /** Espacio sobre la línea, mm. */
   readonly gapBefore: number;
+  /** Ancho disponible, mm: si la línea no entra, se achica (una celda, un marco). */
+  readonly maxWidth?: number;
 }
 
 export interface DiscPlacement {
@@ -131,12 +133,11 @@ export class LayoutKit {
     // Una línea que se sale de la página se achica hasta entrar (un lugar muy largo, por ejemplo).
     // Solo en coordenadas de página: los grupos rotados o trasladados miden otra cosa. Lo que ya
     // entra no cambia.
-    if (target === this.textNodes) {
-      const room = (align === 'center' ? 2 * Math.min(x, this.W - x) : align === 'left' ? this.W - x : x) - 3 * this.u;
-      if (room > 0 && width > room) {
-        size *= room / width;
-        width = this.fonts.measure(line.text, line.font, size, tracking);
-      }
+    const page = target === this.textNodes ? (align === 'center' ? 2 * Math.min(x, this.W - x) : align === 'left' ? this.W - x : x) - 3 * this.u : Infinity;
+    const room = Math.min(page, line.maxWidth ?? Infinity);
+    if (room > 0 && width > room) {
+      size *= room / width;
+      width = this.fonts.measure(line.text, line.font, size, tracking);
     }
     const x0 = align === 'left' ? x : align === 'center' ? x - width / 2 : x - width;
     const run = this.fonts.layout(line.text, line.font, size, x0, baseline, { tracking });
