@@ -1,6 +1,6 @@
 # Astraeon
 
-**Creá tu propio cielo. Gratis y de código abierto.**
+**El cielo es de todos.** Creá tu propio cielo, gratis y de código abierto.
 
 Astraeon calcula el cielo tal como se vio desde cualquier lugar de la Tierra en cualquier momento y
 lo convierte en un mapa estelar listo para imprimir: PDF vectorial, PNG de alta resolución o SVG.
@@ -8,6 +8,19 @@ lo convierte en un mapa estelar listo para imprimir: PDF vectorial, PNG de alta 
 > Versión preliminar. Las interfaces pueden cambiar, todavía no hay paquetes publicados y las
 > herramientas corren desde el código fuente. El [README en inglés](../../README.md) es la
 > referencia; esta página resume lo esencial.
+
+## Por qué existe
+
+Astraeon empezó hace dos años como un proyecto personal. Ganar plata con esto no es el objetivo.
+
+El mapa del cielo de la noche en que conociste a alguien, o de la noche en que nació tu hijo, suele
+ser algo que hay que comprar. Pero ese cielo no es de nadie: las estrellas estuvieron ahí para todos
+los que miraron hacia arriba, y la matemática que las vuelve a poner en su lugar es conocimiento
+público.
+
+Por eso el motor es abierto: la astronomía, los diseños, una línea de comandos y un servidor para
+agentes de IA, para que cualquiera pueda hacer su propio mapa, en su computadora, gratis, e
+imprimirlo o grabarlo donde quiera.
 
 ## Empezar
 

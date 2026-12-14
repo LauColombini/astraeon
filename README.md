@@ -1,19 +1,43 @@
-# Astraeon
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-on-dark.svg">
+    <img src="docs/images/logo-on-light.svg" width="360" alt="Astraeon">
+  </picture>
+</p>
 
-**Create your own sky. Free and open source.**
+<h3 align="center">The sky belongs to everyone.</h3>
+
+<p align="center"><b>Create your own sky. Free and open source.</b></p>
 
 Astraeon computes the sky as it was seen from any place on Earth at any moment, and turns it into a
 print-ready star map: vector PDF, high-resolution PNG or SVG.
 
-<p>
-  <img src="docs/images/celestial-noir.webp" width="24%" alt="Star map, dark design">
-  <img src="docs/images/ivory-atlas.webp" width="24%" alt="Star map, ivory atlas design">
-  <img src="docs/images/observatory.webp" width="24%" alt="Star map, technical chart design">
-  <img src="docs/images/heart-noir.webp" width="24%" alt="Star map inside a heart">
+<p align="center">
+  <img src="docs/images/celestial-noir.webp" width="32%" alt="Star map, dark design">
+  <img src="docs/images/deep-cosmos.webp" width="32%" alt="Star map, deep blue design with star colours">
+  <img src="docs/images/ivory-atlas.webp" width="32%" alt="Star map, ivory atlas design">
+</p>
+<p align="center">
+  <img src="docs/images/observatory.webp" width="32%" alt="Star map, technical chart design">
+  <img src="docs/images/heart-noir.webp" width="32%" alt="Star map inside a heart">
+  <img src="docs/images/two-hearts.webp" width="32%" alt="Two skies, two hearts">
 </p>
 
-The sky over Greenwich on the first night of 2000, in four of the 38 designs. These
-images were made with the command below; nothing in them is retouched.
+Six of the 38 designs. The first five show the sky over Greenwich on the first night of 2000; the
+last one, two different nights side by side. Every image was made with the commands below; nothing
+is retouched.
+
+## Why this exists
+
+Astraeon started two years ago as a personal project. Making money from it is not the goal.
+
+A map of the sky on the night you met someone, or the night a child was born, is usually something
+you have to buy. But nobody owns that sky. The stars were there for everyone who looked up, and the
+mathematics that puts them back in place is public knowledge.
+
+So the engine is open: the astronomy, the designs, a command line, and a server for AI agents, so
+that anyone can make their own map, on their own computer, for free, and print it or engrave it
+wherever they like.
 
 > Pre-release. Interfaces may change, nothing is published to npm yet, and the tools run from
 > source. [Leer en español](docs/es/README.md).
