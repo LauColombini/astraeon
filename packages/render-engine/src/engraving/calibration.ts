@@ -1,9 +1,9 @@
 import type { SkyModel } from '@astraeon/astro-engine';
 import type { FontKey, FontLibrary } from '../fonts.ts';
 import { n } from '../path.ts';
-import { composeJewelry } from './compose.ts';
+import { composeEngraving } from './compose.ts';
 import { circlePolygon, rectPolygon } from './geometry.ts';
-import { JEWELRY_RENDERER_VERSION } from './profiles.ts';
+import { ENGRAVING_RENDERER_VERSION } from './profiles.ts';
 import type { DetailLevel, EngraveElement, FabricationSheet, ManufacturingProfile, Point, ReferenceElement } from './types.ts';
 
 /**
@@ -65,7 +65,7 @@ class Sheet {
       engrave: this.engrave,
       reference: this.reference,
       meta: {
-        renderer: JEWELRY_RENDERER_VERSION,
+        renderer: ENGRAVING_RENDERER_VERSION,
         calibration: kind,
         profile: profile.id,
         'profile-version': profile.version,
@@ -242,7 +242,7 @@ function mapsPattern(profile: ManufacturingProfile, fonts: FontLibrary, options:
         geometry: { ...profile.geometry, shape: 'circle', size },
         detailLevels: ['minimal', 'constellation', 'celestial', 'atlas'],
       };
-      const design = composeJewelry({ profile: p, level: row.level, front: { kind: 'sky', sky: row.sky } }, fonts);
+      const design = composeEngraving({ profile: p, level: row.level, front: { kind: 'sky', sky: row.sky } }, fonts);
       s.engrave.push(...design.front.sheet.engrave.map((el) => translateElement(el, x, y)));
       s.ref('outline', circlePolygon(x + size / 2, y + size / 2, size / 2, 180), true);
       if (design.piece.hole !== null) s.ref('hole', circlePolygon(x + design.piece.hole.cx, y + design.piece.hole.cy, design.piece.hole.r, 48), true);

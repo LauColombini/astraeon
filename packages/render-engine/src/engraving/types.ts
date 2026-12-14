@@ -4,15 +4,15 @@
  * Todo en milímetros, con el origen en la esquina superior izquierda de la mesa de trabajo de la
  * pieza (su caja) y el eje y hacia abajo. Los perfiles y los diseños son datos planos serializables
  * en JSON: un diseño guardado referencia `id` + `version` del perfil y la versión del
- * renderer (`JEWELRY_RENDERER_VERSION`).
+ * renderer (`ENGRAVING_RENDERER_VERSION`).
  */
 import type { SkyModel } from '@astraeon/astro-engine';
 import type { FontKey } from '../fonts.ts';
 
 export type PieceShape = 'circle' | 'heart';
-export type JewelryMaterial = 'stainless-steel' | 'sterling-silver-925' | 'brass';
+export type EngravingMaterial = 'stainless-steel' | 'sterling-silver-925' | 'brass';
 /** Acabado visible de la pieza sin grabar. El proceso del recubrimiento (PVD, IP, galvánico) lo confirma el proveedor. */
-export type JewelryFinish = 'polished' | 'gold-tone-coating' | 'black-coating';
+export type EngravingFinish = 'polished' | 'gold-tone-coating' | 'black-coating';
 /**
  * Cómo se ve el grabado en ese acabado (solo para el preview): `dark-mark` oscurece el metal
  * (marcado por recocido/oxidación en acero pulido); `coating-removal` quita el recubrimiento y deja
@@ -22,7 +22,7 @@ export type EngraveEffect = 'dark-mark' | 'coating-removal';
 export type DetailLevel = 'minimal' | 'constellation' | 'celestial' | 'atlas';
 /** `svg`: archivo de máquina (v1). `pdf`: hoja vectorial para una persona. `png`: respaldo monocromo de 1 bit. */
 export type FabricationFormat = 'svg' | 'pdf' | 'png';
-export type JewelrySide = 'front' | 'back';
+export type EngravingSide = 'front' | 'back';
 
 /**
  * Perforación o argolla de una pieza FÍSICA validada. Coordenadas implícitas: centrada arriba,
@@ -44,7 +44,7 @@ export type ZoneShape =
 export interface ForbiddenZone {
   readonly id: string;
   readonly reason: 'bail' | 'clamp' | 'other';
-  readonly faces: readonly JewelrySide[];
+  readonly faces: readonly EngravingSide[];
   readonly shape: ZoneShape;
 }
 
@@ -78,8 +78,8 @@ export interface ManufacturingProfile {
   readonly notes: string;
   readonly name: string;
   readonly product: 'pendant';
-  readonly material: JewelryMaterial;
-  readonly finish: JewelryFinish;
+  readonly material: EngravingMaterial;
+  readonly finish: EngravingFinish;
   readonly engraveEffect: EngraveEffect;
   readonly geometry: {
     readonly shape: PieceShape;
@@ -210,7 +210,7 @@ export interface FabricationSheet {
 // ------------------------------------------------------------------ pieza
 
 export interface PieceFace {
-  readonly side: JewelrySide;
+  readonly side: EngravingSide;
   /** Contorno físico (polígono muestreado, sentido horario). */
   readonly outline: readonly Point[];
   /** Superficie artística: contorno contraído en el margen estético (dónde se compone). */
@@ -283,7 +283,7 @@ export interface TextFaceInput {
   readonly fonts?: Partial<Record<BackTextRole, FontKey>>;
 }
 
-export interface JewelryInput {
+export interface EngravingInput {
   readonly profile: ManufacturingProfile;
   readonly level: DetailLevel;
   readonly front: SkyFaceInput;
@@ -294,7 +294,7 @@ export interface JewelryInput {
 
 export type IssueSeverity = 'error' | 'warning';
 
-export type JewelryIssueCode =
+export type EngravingIssueCode =
   | 'NON_FINITE'
   | 'INVALID_GEOMETRY'
   | 'INCONSISTENT_DIMENSIONS'
@@ -321,10 +321,10 @@ export type JewelryIssueCode =
   | 'FEATURE_DENSITY_HIGH'
   | 'EMPTY_FACE';
 
-export interface JewelryIssue {
-  readonly code: JewelryIssueCode;
+export interface EngravingIssue {
+  readonly code: EngravingIssueCode;
   readonly severity: IssueSeverity;
-  readonly side?: JewelrySide;
+  readonly side?: EngravingSide;
   readonly message: string;
   /** Valor medido y límite del perfil, mm o fracción. */
   readonly value?: number;
@@ -354,24 +354,24 @@ export interface TextFaceReport {
   readonly lines: readonly { readonly role: BackTextRole; readonly text: string; readonly capHeight: number; readonly font: FontKey }[];
 }
 
-export interface JewelryFaceDesign {
-  readonly side: JewelrySide;
+export interface EngravingFaceDesign {
+  readonly side: EngravingSide;
   readonly sheet: FabricationSheet;
   readonly report: SkyFaceReport | TextFaceReport | { readonly kind: 'empty' };
 }
 
-export interface JewelryDesign {
+export interface EngravingDesign {
   readonly rendererVersion: string;
   readonly profile: ManufacturingProfile;
   readonly level: DetailLevel;
   readonly piece: PieceGeometry;
-  readonly front: JewelryFaceDesign;
-  readonly back: JewelryFaceDesign | null;
+  readonly front: EngravingFaceDesign;
+  readonly back: EngravingFaceDesign | null;
   /** Problemas detectados al componer (texto que no entra, glifos, nivel no permitido). */
-  readonly issues: readonly JewelryIssue[];
+  readonly issues: readonly EngravingIssue[];
 }
 
-export interface JewelryValidation {
+export interface EngravingValidation {
   readonly ok: boolean;
   /**
    * Archivo certificado para fabricación: sin errores, perfil físico y no provisional. Un diseño
@@ -379,8 +379,8 @@ export interface JewelryValidation {
    */
   readonly certified: boolean;
   readonly basis: ProfileBasis;
-  readonly errors: readonly JewelryIssue[];
-  readonly warnings: readonly JewelryIssue[];
+  readonly errors: readonly EngravingIssue[];
+  readonly warnings: readonly EngravingIssue[];
   readonly rendererVersion: string;
   readonly profile: { readonly id: string; readonly version: number };
 }

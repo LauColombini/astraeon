@@ -152,13 +152,13 @@ The pieces are round (20, 25 or 30 mm) or heart-shaped (20 or 25 mm), in three s
 This part is young. What makes it possible to extend:
 
 - The pieces are data, not code paths: a shape, a size, margins, and the smallest dot, line and
-  text each finish allows. They are generated in `packages/render-engine/src/jewelry/profiles.ts`,
+  text each finish allows. They are generated in `packages/render-engine/src/engraving/profiles.ts`,
   and their English names are in `packages/cli/src/english.ts`.
 - Composing the sky for a piece, checking it against the piece's limits, and writing each format
   are separate steps (`compose.ts`, `validate.ts`, `export-svg.ts`, `export-dxf.ts`).
 
-Be warned that this code is older than the rest: its comments are in Spanish and the folder is
-still called `jewelry`. What would help most:
+Be warned that this code is older than the rest and its comments are in Spanish. What would help
+most:
 
 - **Measured pieces.** Every piece today is a nominal shape without a hole. A profile measured on a
   real blank, with its hole and its safe area, is the most useful contribution

@@ -2,7 +2,7 @@ import type { FontKey, FontLibrary } from '../fonts.ts';
 import { fontMinStroke } from './font-metrics.ts';
 import { boundsOf, densestCell, depositFilledArea, flattenPath, insidePolygonWithin } from './geometry.ts';
 import { zoneDistance } from './piece.ts';
-import type { BackTextRole, EngraveElement, JewelryIssue, JewelrySide, ManufacturingProfile, PieceGeometry, TextFaceInput, TextFaceReport } from './types.ts';
+import type { BackTextRole, EngraveElement, EngravingIssue, EngravingSide, ManufacturingProfile, PieceGeometry, TextFaceInput, TextFaceReport } from './types.ts';
 
 /**
  * Cara de texto (reverso). Se compone tal como se ve mirando esa cara, con la parte de arriba de la
@@ -54,7 +54,7 @@ export function normalizeBackText(value: string, role: BackTextRole): string {
 export interface TextFaceResult {
   readonly engrave: EngraveElement[];
   readonly report: TextFaceReport;
-  readonly issues: JewelryIssue[];
+  readonly issues: EngravingIssue[];
 }
 
 interface Line {
@@ -85,10 +85,10 @@ function wrap(fonts: FontLibrary, text: string, font: FontKey, size: number, tra
   return out;
 }
 
-export function composeTextFace(input: TextFaceInput, piece: PieceGeometry, side: JewelrySide, profile: ManufacturingProfile, fonts: FontLibrary): TextFaceResult {
+export function composeTextFace(input: TextFaceInput, piece: PieceGeometry, side: EngravingSide, profile: ManufacturingProfile, fonts: FontLibrary): TextFaceResult {
   const face = side === 'front' ? piece.front : piece.back;
   const e = profile.engraving;
-  const issues: JewelryIssue[] = [];
+  const issues: EngravingIssue[] = [];
   const area = face.artArea;
   const box = boundsOf(area);
   const usableWidth = box.x1 - box.x0;

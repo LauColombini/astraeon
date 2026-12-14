@@ -17,4 +17,4 @@ export { exportPdf, type PdfOptions } from './pdf.ts';
 export { exportPng, exportWebp, pixelSize, type PngOptions } from './raster.ts';
 export { buildPoster, posterTexts, skyCaption, type BuildPosterOptions, type BuiltPoster, type ClientSkySource, type NewbornSpec, type PosterSpec, type SkyMomentSpec, type SkyTarget } from './poster.ts';
 export { PREVIEW_DETAIL, PREVIEW_PIPELINE_VERSION, PREVIEW_PROFILES, renderPreview, renderPreviewDetail, snapRegion, type PreviewImage, type PreviewProfile, type PreviewRegion } from './preview/index.ts';
-export { MONO_PNG_MIN_DPI, exportJewelryPdf, exportSheetPdf, exportSheetPng1bit, sheetScene, type SheetSceneOptions } from './jewelry.ts';
+export { MONO_PNG_MIN_DPI, exportEngravingPdf, exportSheetPdf, exportSheetPng1bit, sheetScene, type SheetSceneOptions } from './engraving.ts';

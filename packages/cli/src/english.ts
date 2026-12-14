@@ -3,7 +3,7 @@
  * design names and summaries, engraving checks and piece names. Only words: nothing here changes
  * what is drawn.
  */
-import type { JewelryIssue, ManufacturingProfile, StyleId } from '@astraeon/render-engine';
+import type { EngravingIssue, ManufacturingProfile, StyleId } from '@astraeon/render-engine';
 
 export const DESIGNS_EN: Readonly<Record<StyleId, { readonly name: string; readonly summary: string }>> = {
   'celestial-noir': { name: 'Celestial Noir', summary: 'Deep black, ivory and generous margins. Only the essential.' },
@@ -46,7 +46,7 @@ export const DESIGNS_EN: Readonly<Record<StyleId, { readonly name: string; reado
   'pet-home': { name: 'You Came Home', summary: 'Warm paper and ink; the name in italics and a tiny paw print as a divider.' },
 };
 
-const ISSUES_EN: Readonly<Record<JewelryIssue['code'], string>> = {
+const ISSUES_EN: Readonly<Record<EngravingIssue['code'], string>> = {
   NON_FINITE: 'the geometry has an invalid number',
   INVALID_GEOMETRY: 'the geometry is not valid',
   INCONSISTENT_DIMENSIONS: 'the design and the piece do not have the same dimensions',
@@ -75,7 +75,7 @@ const ISSUES_EN: Readonly<Record<JewelryIssue['code'], string>> = {
 };
 
 /** One engraving check in English. */
-export function describeIssue(issue: JewelryIssue): string {
+export function describeIssue(issue: EngravingIssue): string {
   const where = `${issue.code}${issue.side === undefined ? '' : ` (${issue.side})`}`;
   // As a warning this one is about constellation lines only, and it comes with a count: say so.
   if (issue.code === 'SPACING_TOO_SMALL' && issue.severity === 'warning' && issue.value !== undefined && issue.limit !== undefined) {

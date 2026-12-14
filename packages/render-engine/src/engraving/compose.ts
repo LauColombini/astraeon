@@ -2,25 +2,25 @@ import type { FontLibrary } from '../fonts.ts';
 import { circlePolygon } from './geometry.ts';
 import { DETAIL_LEVELS, listDetailLevels } from './levels.ts';
 import { buildPiece, zoneOutline } from './piece.ts';
-import { JEWELRY_RENDERER_VERSION } from './profiles.ts';
+import { ENGRAVING_RENDERER_VERSION } from './profiles.ts';
 import { composeSkyFace } from './sky-face.ts';
 import { composeTextFace } from './text-face.ts';
 import type {
   EngraveElement,
   FabricationSheet,
-  JewelryDesign,
-  JewelryFaceDesign,
-  JewelryInput,
-  JewelryIssue,
-  JewelrySide,
+  EngravingDesign,
+  EngravingFaceDesign,
+  EngravingInput,
+  EngravingIssue,
+  EngravingSide,
   ManufacturingProfile,
   PieceGeometry,
   ReferenceElement,
 } from './types.ts';
 
 /** Revisión estructural de un perfil (valores positivos, mínimos ≤ máximos, listas no vacías). */
-export function checkManufacturingProfile(profile: ManufacturingProfile): JewelryIssue[] {
-  const issues: JewelryIssue[] = [];
+export function checkManufacturingProfile(profile: ManufacturingProfile): EngravingIssue[] {
+  const issues: EngravingIssue[] = [];
   const bad = (message: string): void => {
     issues.push({ code: 'INVALID_PROFILE', severity: 'error', message });
   };
@@ -64,7 +64,7 @@ export function checkManufacturingProfile(profile: ManufacturingProfile): Jewelr
 }
 
 /** Geometría de referencia de una cara: NO se graba. */
-function referenceFor(piece: PieceGeometry, side: JewelrySide, fonts: FontLibrary, english: boolean): ReferenceElement[] {
+function referenceFor(piece: PieceGeometry, side: EngravingSide, fonts: FontLibrary, english: boolean): ReferenceElement[] {
   const face = side === 'front' ? piece.front : piece.back;
   const out: ReferenceElement[] = [
     { role: 'outline', points: face.outline, closed: true },
@@ -93,14 +93,14 @@ function referenceFor(piece: PieceGeometry, side: JewelrySide, fonts: FontLibrar
   return out;
 }
 
-function sheetFor(design: { profile: ManufacturingProfile; level: string; english: boolean }, piece: PieceGeometry, side: JewelrySide, engrave: readonly EngraveElement[], fonts: FontLibrary, content: string): FabricationSheet {
+function sheetFor(design: { profile: ManufacturingProfile; level: string; english: boolean }, piece: PieceGeometry, side: EngravingSide, engrave: readonly EngraveElement[], fonts: FontLibrary, content: string): FabricationSheet {
   return {
     width: piece.width,
     height: piece.height,
     engrave,
     reference: referenceFor(piece, side, fonts, design.english),
     meta: {
-      renderer: JEWELRY_RENDERER_VERSION,
+      renderer: ENGRAVING_RENDERER_VERSION,
       profile: design.profile.id,
       'profile-version': design.profile.version,
       provisional: design.profile.provisional ? 'true' : 'false',
@@ -124,9 +124,9 @@ function sheetFor(design: { profile: ManufacturingProfile; level: string; englis
  * determinística: mismo cielo, perfil, nivel y textos producen la misma geometría. Recibe el
  * mismo `SkyModel` que Art (`fromClientSky` del cielo compacto); no recalcula nada.
  */
-export function composeJewelry(input: JewelryInput, fonts: FontLibrary): JewelryDesign {
+export function composeEngraving(input: EngravingInput, fonts: FontLibrary): EngravingDesign {
   const { profile, level } = input;
-  const issues: JewelryIssue[] = [...checkManufacturingProfile(profile)];
+  const issues: EngravingIssue[] = [...checkManufacturingProfile(profile)];
   const piece = buildPiece(profile);
   // Mismo código para las dos advertencias (la interfaz ya lo trata como aviso silencioso); el
   // mensaje para el staff distingue un perfil conceptual de uno físico todavía provisional.
@@ -148,9 +148,9 @@ export function composeJewelry(input: JewelryInput, fonts: FontLibrary): Jewelry
   const base = { profile, level, english: input.language === 'en' };
   const frontSky = composeSkyFace(input.front, piece, 'front', profile, level, fonts);
   issues.push(...frontSky.issues);
-  const front: JewelryFaceDesign = { side: 'front', sheet: sheetFor(base, piece, 'front', frontSky.engrave, fonts, 'sky'), report: frontSky.report };
+  const front: EngravingFaceDesign = { side: 'front', sheet: sheetFor(base, piece, 'front', frontSky.engrave, fonts, 'sky'), report: frontSky.report };
 
-  let back: JewelryFaceDesign | null = null;
+  let back: EngravingFaceDesign | null = null;
   if (input.back !== undefined) {
     if (!profile.faces.back) issues.push({ code: 'FACE_NOT_ALLOWED', severity: 'error', side: 'back', message: 'El perfil no admite grabado en el reverso.' });
     if (input.back.kind === 'sky') {
@@ -165,5 +165,5 @@ export function composeJewelry(input: JewelryInput, fonts: FontLibrary): Jewelry
     }
   }
 
-  return { rendererVersion: JEWELRY_RENDERER_VERSION, profile, level, piece, front, back, issues };
+  return { rendererVersion: ENGRAVING_RENDERER_VERSION, profile, level, piece, front, back, issues };
 }

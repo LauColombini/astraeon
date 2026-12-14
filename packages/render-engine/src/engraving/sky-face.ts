@@ -12,7 +12,7 @@ import { fontMinStroke } from './font-metrics.ts';
 import { circlePolygon, clipPolyline, distanceToPolyline, distanceToSegment, insidePolygonWithin, polygonArea, polylineLength, trimPolyline } from './geometry.ts';
 import { detailLevelSpec } from './levels.ts';
 import { zoneDistance } from './piece.ts';
-import type { EngraveElement, JewelryIssue, JewelrySide, ManufacturingProfile, PieceGeometry, Point, SkyFaceInput, SkyFaceReport } from './types.ts';
+import type { EngraveElement, EngravingIssue, EngravingSide, ManufacturingProfile, PieceGeometry, Point, SkyFaceInput, SkyFaceReport } from './types.ts';
 
 /**
  * Cara con cielo. Las posiciones salen SOLO de la proyección del cielo (la misma de Art:
@@ -30,7 +30,7 @@ const MIN_FIGURE_FRACTION = 0.4;
 export interface SkyFaceResult {
   readonly engrave: EngraveElement[];
   readonly report: SkyFaceReport;
-  readonly issues: JewelryIssue[];
+  readonly issues: EngravingIssue[];
 }
 
 interface Disc {
@@ -140,7 +140,7 @@ const positionKey = (p: HorizontalPoint): string => `${Math.round(p.altitude * 5
 export function composeSkyFace(
   input: SkyFaceInput,
   piece: PieceGeometry,
-  side: JewelrySide,
+  side: EngravingSide,
   profile: ManufacturingProfile,
   levelId: Parameters<typeof detailLevelSpec>[0],
   fonts: FontLibrary,
@@ -158,7 +158,7 @@ export function composeSkyFace(
   // 5 µm de holgura sobre la separación del perfil: el redondeo a micras del archivo nunca la viola.
   const gap = e.minSpacing + 0.005;
   const engrave: EngraveElement[] = [];
-  const issues: JewelryIssue[] = [];
+  const issues: EngravingIssue[] = [];
 
   const project = (p: HorizontalPoint): Point => {
     const d = projectToDisc(p, DEFAULT_PROJECTION);

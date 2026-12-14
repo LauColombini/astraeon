@@ -85,4 +85,4 @@ export {
 } from './compose/poster.ts';
 export { discOuterFactor } from './compose/disc.ts';
 export { MOON_RADIUS, planetRadius } from './compose/bodies.ts';
-export * from './jewelry/index.ts';
+export * from './engraving/index.ts';

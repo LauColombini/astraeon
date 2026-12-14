@@ -3,8 +3,8 @@ import {
   engravePathData,
   renderSvg,
   type FabricationSheet,
-  type JewelryDesign,
-  type JewelrySide,
+  type EngravingDesign,
+  type EngravingSide,
   type Scene,
   type SceneNode,
 } from '@astraeon/render-engine';
@@ -64,7 +64,7 @@ export function exportSheetPdf(sheet: FabricationSheet, options: SheetSceneOptio
 }
 
 /** PDF de una cara de la joya. */
-export function exportJewelryPdf(design: JewelryDesign, side: JewelrySide, options: SheetSceneOptions = {}): Promise<Buffer> {
+export function exportEngravingPdf(design: EngravingDesign, side: EngravingSide, options: SheetSceneOptions = {}): Promise<Buffer> {
   const face = side === 'front' ? design.front : design.back;
   if (face === null) throw new Error('El diseño no tiene reverso.');
   return exportSheetPdf(face.sheet, options);

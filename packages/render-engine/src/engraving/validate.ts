@@ -1,7 +1,7 @@
 import { boundsOf, circlePolygon, densestCell, depositFilledArea, distanceToSegment, flattenPath, insidePolygonWithin, pointInPolygon, polygonArea, polylineLength, segmentDistance } from './geometry.ts';
 import { buildPiece, zoneDistance } from './piece.ts';
-import { JEWELRY_RENDERER_VERSION } from './profiles.ts';
-import type { EngraveElement, JewelryDesign, JewelryIssue, JewelryIssueCode, JewelrySide, JewelryValidation, ManufacturingProfile, PieceFace, Point } from './types.ts';
+import { ENGRAVING_RENDERER_VERSION } from './profiles.ts';
+import type { EngraveElement, EngravingDesign, EngravingIssue, EngravingIssueCode, EngravingSide, EngravingValidation, ManufacturingProfile, PieceFace, Point } from './types.ts';
 
 /**
  * Validación geométrica independiente del compositor: vuelve a medir la geometría que se va a
@@ -92,11 +92,11 @@ function boxesNear(a: Shape['box'], b: Shape['box'], margin: number): boolean {
 }
 
 /** Valida una cara contra el perfil y la geometría física de esa cara. */
-export function validateFace(engrave: readonly EngraveElement[], face: PieceFace, profile: ManufacturingProfile, side: JewelrySide, engraveAreaMm2: number): JewelryIssue[] {
+export function validateFace(engrave: readonly EngraveElement[], face: PieceFace, profile: ManufacturingProfile, side: EngravingSide, engraveAreaMm2: number): EngravingIssue[] {
   const e = profile.engraving;
-  const issues: JewelryIssue[] = [];
+  const issues: EngravingIssue[] = [];
   const seen = new Set<string>();
-  const add = (code: JewelryIssueCode, severity: 'error' | 'warning', message: string, extra: Partial<JewelryIssue> = {}): void => {
+  const add = (code: EngravingIssueCode, severity: 'error' | 'warning', message: string, extra: Partial<EngravingIssue> = {}): void => {
     // Una entrada por código y elemento basta; se cuentan las repeticiones en el mensaje agregado.
     issues.push({ code, severity, side, message, ...extra });
     seen.add(code);
@@ -277,16 +277,16 @@ export function faceCoverage(engrave: readonly EngraveElement[], engraveAreaMm2:
 }
 
 /** Valida un diseño completo: lo que informó el compositor más la medición geométrica de cada cara. */
-export function validateJewelry(design: JewelryDesign): JewelryValidation {
-  const issues: JewelryIssue[] = [...design.issues];
+export function validateEngraving(design: EngravingDesign): EngravingValidation {
+  const issues: EngravingIssue[] = [...design.issues];
   const expected = buildPiece(design.profile);
   const p = design.piece;
   const same = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6;
   if (!same(expected.width, p.width) || !same(expected.height, p.height) || !same(expected.skyRadius, p.skyRadius) || !same(design.front.sheet.width, p.width) || !same(design.front.sheet.height, p.height)) {
     issues.push({ code: 'INCONSISTENT_DIMENSIONS', severity: 'error', message: 'Las dimensiones del diseño no coinciden con las del perfil.' });
   }
-  if (design.rendererVersion !== JEWELRY_RENDERER_VERSION) {
-    issues.push({ code: 'INCONSISTENT_DIMENSIONS', severity: 'warning', message: `El diseño se compuso con el renderer ${design.rendererVersion} (actual ${JEWELRY_RENDERER_VERSION}).` });
+  if (design.rendererVersion !== ENGRAVING_RENDERER_VERSION) {
+    issues.push({ code: 'INCONSISTENT_DIMENSIONS', severity: 'warning', message: `El diseño se compuso con el renderer ${design.rendererVersion} (actual ${ENGRAVING_RENDERER_VERSION}).` });
   }
   issues.push(...validateFace(design.front.sheet.engrave, expected.front, design.profile, 'front', expected.engraveAreaMm2));
   if (design.back !== null) issues.push(...validateFace(design.back.sheet.engrave, expected.back, design.profile, 'back', expected.engraveAreaMm2));
@@ -300,7 +300,7 @@ export function validateJewelry(design: JewelryDesign): JewelryValidation {
     basis: design.profile.basis,
     errors,
     warnings: issues.filter((i) => i.severity === 'warning'),
-    rendererVersion: JEWELRY_RENDERER_VERSION,
+    rendererVersion: ENGRAVING_RENDERER_VERSION,
     profile: { id: design.profile.id, version: design.profile.version },
   };
 }

@@ -1,6 +1,6 @@
 import { n } from '../path.ts';
-import { validateJewelry } from './validate.ts';
-import type { EngraveElement, FabricationSheet, JewelryDesign, JewelrySide, JewelryValidation, Point, ReferenceElement } from './types.ts';
+import { validateEngraving } from './validate.ts';
+import type { EngraveElement, FabricationSheet, EngravingDesign, EngravingSide, EngravingValidation, Point, ReferenceElement } from './types.ts';
 
 /**
  * Archivo de fabricación SVG (v1):
@@ -138,7 +138,7 @@ function header(sheet: FabricationSheet, kind: 'engrave' | 'reference', english 
     english ? `<!-- Astraeon · engraving · ${what} · renderer ${renderer} · units: mm · top of the piece is up, not mirrored -->` : `<!-- Astraeon · grabado · ${what} · renderer ${renderer} · unidades: mm · parte superior arriba, sin espejar -->`,
     ...warning,
     `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${n(sheet.width)}mm" height="${n(sheet.height)}mm" viewBox="0 0 ${n(sheet.width)} ${n(sheet.height)}">`,
-    `<metadata><astraeon:fabrication xmlns:astraeon="urn:astraeon:jewelry:fabrication:1" kind="${kind}"${meta}/></metadata>`,
+    `<metadata><astraeon:fabrication xmlns:astraeon="urn:astraeon:engraving:fabrication:1" kind="${kind}"${meta}/></metadata>`,
   ];
 }
 
@@ -194,27 +194,27 @@ export function exportSheetReferenceSvg(sheet: FabricationSheet): string {
 }
 
 /** El diseño tiene errores bloqueantes: no se exporta para fabricar. */
-export class JewelryValidationError extends Error {
-  readonly validation: JewelryValidation;
+export class EngravingValidationError extends Error {
+  readonly validation: EngravingValidation;
 
-  constructor(validation: JewelryValidation) {
+  constructor(validation: EngravingValidation) {
     super(`El diseño no se puede fabricar: ${validation.errors.map((e) => e.code).join(', ')}`);
-    this.name = 'JewelryValidationError';
+    this.name = 'EngravingValidationError';
     this.validation = validation;
   }
 }
 
-export interface JewelryExportOptions {
+export interface EngravingExportOptions {
   /** Agrega la referencia en el mismo archivo (solo para inspección; no mandar a la máquina). */
   readonly includeReference?: boolean;
   /** Exporta aunque haya errores (vistas internas). Nunca para una orden de fabricación. */
   readonly allowInvalid?: boolean;
 }
 
-function faceOf(design: JewelryDesign, side: JewelrySide, options: JewelryExportOptions): FabricationSheet {
+function faceOf(design: EngravingDesign, side: EngravingSide, options: EngravingExportOptions): FabricationSheet {
   if (options.allowInvalid !== true) {
-    const validation = validateJewelry(design);
-    if (!validation.ok) throw new JewelryValidationError(validation);
+    const validation = validateEngraving(design);
+    if (!validation.ok) throw new EngravingValidationError(validation);
   }
   const face = side === 'front' ? design.front : design.back;
   if (face === null) throw new Error('El diseño no tiene reverso.');
@@ -222,11 +222,11 @@ function faceOf(design: JewelryDesign, side: JewelrySide, options: JewelryExport
 }
 
 /** SVG de fabricación de una cara (frente o reverso, un archivo por cara). Valida antes de exportar. */
-export function exportJewelrySvg(design: JewelryDesign, side: JewelrySide, options: JewelryExportOptions = {}): string {
+export function exportEngravingSvg(design: EngravingDesign, side: EngravingSide, options: EngravingExportOptions = {}): string {
   return exportSheetSvg(faceOf(design, side, options), { side, ...(options.includeReference !== undefined && { includeReference: options.includeReference }) });
 }
 
 /** SVG de referencia de una cara (archivo aparte, NO GRABAR). */
-export function exportJewelryReferenceSvg(design: JewelryDesign, side: JewelrySide): string {
+export function exportEngravingReferenceSvg(design: EngravingDesign, side: EngravingSide): string {
   return exportSheetReferenceSvg(faceOf(design, side, { allowInvalid: true }));
 }

@@ -4,7 +4,7 @@ import { renderSvg } from '../svg.ts';
 import { engravePathData } from './export-svg.ts';
 import { PIECE_HEART_TIP } from './piece.ts';
 import { heartGeometry } from '../compose/shape.ts';
-import type { JewelryDesign, JewelryFinish, JewelrySide, PieceGeometry } from './types.ts';
+import type { EngravingDesign, EngravingFinish, EngravingSide, PieceGeometry } from './types.ts';
 
 /**
  * Vista de la pieza: una SIMULACIÓN (no una foto) de la pieza con metal, reflejos
@@ -29,7 +29,7 @@ interface MetalLook {
 }
 
 /** Apariencia simulada por acabado. */
-export const FINISH_LOOKS: Readonly<Record<JewelryFinish, MetalLook>> = {
+export const FINISH_LOOKS: Readonly<Record<EngravingFinish, MetalLook>> = {
   // Acero pulido: el marcado por recocido se ve oscuro.
   polished: { light: '#f4f5f7', mid: '#c3c8cf', dark: '#868c95', edge: '#ffffff', engrave: '#2a2d33', engraveOpacity: 0.9 },
   // Recubrimiento dorado: la ablación deja ver el acero, más claro y frío que el dorado (bajo contraste).
@@ -38,14 +38,14 @@ export const FINISH_LOOKS: Readonly<Record<JewelryFinish, MetalLook>> = {
   'black-coating': { light: '#55585e', mid: '#2a2c31', dark: '#121316', edge: '#8a8d94', engrave: '#c9ccd2', engraveOpacity: 1 },
 };
 
-export interface JewelryPreviewOptions {
-  readonly side?: JewelrySide | 'both';
+export interface EngravingPreviewOptions {
+  readonly side?: EngravingSide | 'both';
   /** Color de fondo. Predeterminado: papel cálido claro. */
   readonly backdrop?: string;
   /** Dibuja la argolla y un tramo de cadena (decorativos, por fuera del grabado). Predeterminado: sí. */
   readonly bail?: boolean;
   /** Acabado a simular (por defecto, el del perfil). */
-  readonly finish?: JewelryFinish;
+  readonly finish?: EngravingFinish;
   /** Barra de escala de 10 mm debajo de la pieza (vista "tamaño real"). */
   readonly scaleBar?: boolean;
   /** Prefijo de ids (varios previews en una página). */
@@ -94,7 +94,7 @@ function topOnAxis(piece: PieceGeometry): number {
   return near.length === 0 ? 0 : Math.min(...near.map((p) => p.y));
 }
 
-function pieceNodes(design: JewelryDesign, side: JewelrySide, look: MetalLook, backdrop: string, prefix: string, withBail: boolean): { nodes: SceneNode[]; gradients: RadialGradient[] } {
+function pieceNodes(design: EngravingDesign, side: EngravingSide, look: MetalLook, backdrop: string, prefix: string, withBail: boolean): { nodes: SceneNode[]; gradients: RadialGradient[] } {
   const piece = design.piece;
   const W = piece.width;
   const H = piece.height;
@@ -178,7 +178,7 @@ function pieceNodes(design: JewelryDesign, side: JewelrySide, look: MetalLook, b
 }
 
 /** Escena del preview (mm). Con `side: 'both'`, frente y reverso lado a lado. */
-export function renderJewelryPreview(design: JewelryDesign, options: JewelryPreviewOptions = {}): Scene {
+export function renderEngravingPreview(design: EngravingDesign, options: EngravingPreviewOptions = {}): Scene {
   const side = options.side ?? 'front';
   const backdrop = options.backdrop ?? '#f1ede6';
   const look = FINISH_LOOKS[options.finish ?? design.profile.finish];
@@ -187,7 +187,7 @@ export function renderJewelryPreview(design: JewelryDesign, options: JewelryPrev
   const piece = design.piece;
   const pad = piece.width * 0.28;
   const top = pad + (withBail ? piece.width * 0.32 : 0);
-  const sides: JewelrySide[] = side === 'both' ? (design.back === null ? ['front'] : ['front', 'back']) : [side];
+  const sides: EngravingSide[] = side === 'both' ? (design.back === null ? ['front'] : ['front', 'back']) : [side];
   const width = sides.length * piece.width + (sides.length + 1) * pad;
   const scaleBar = options.scaleBar === true;
   const height = piece.height + top + pad + (scaleBar ? 3 : 0);
@@ -224,6 +224,6 @@ export function renderJewelryPreview(design: JewelryDesign, options: JewelryPrev
 }
 
 /** SVG del preview. */
-export function renderJewelryPreviewSvg(design: JewelryDesign, options: JewelryPreviewOptions = {}): string {
-  return renderSvg(renderJewelryPreview(design, options), { idPrefix: options.idPrefix ?? 'j' });
+export function renderEngravingPreviewSvg(design: EngravingDesign, options: EngravingPreviewOptions = {}): string {
+  return renderSvg(renderEngravingPreview(design, options), { idPrefix: options.idPrefix ?? 'j' });
 }

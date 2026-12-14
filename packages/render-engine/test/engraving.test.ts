@@ -7,28 +7,28 @@ import {
   CALIBRATION_KINDS,
   DEFAULT_MANUFACTURING_PROFILES,
   EXAMPLE_DRILLED_PROFILE,
-  JEWELRY_RENDERER_VERSION,
+  ENGRAVING_RENDERER_VERSION,
   SUPERSEDED_MANUFACTURING_PROFILES,
-  JewelryValidationError,
+  EngravingValidationError,
   buildPiece,
   calibrationPattern,
   checkManufacturingProfile,
-  composeJewelry,
+  composeEngraving,
   createFontLibrary,
   engravePathData,
-  exportJewelryReferenceSvg,
-  exportJewelrySvg,
+  exportEngravingReferenceSvg,
+  exportEngravingSvg,
   exportSheetDxf,
   DXF_LAYERS,
   exportSheetSvg,
   findManufacturingProfile,
   listDetailLevels,
-  renderJewelryPreviewSvg,
-  validateJewelry,
+  renderEngravingPreviewSvg,
+  validateEngraving,
   type EngraveDot,
   type EngraveElement,
-  type JewelryDesign,
-  type JewelryInput,
+  type EngravingDesign,
+  type EngravingInput,
   type ManufacturingProfile,
 } from '../src/index.ts';
 
@@ -62,8 +62,8 @@ const P30 = profile('pendant-circle-30-steel-gold');
 const H25 = profile('pendant-heart-25-steel-black');
 const ATLAS30: ManufacturingProfile = { ...profile('pendant-circle-30-steel-polished'), id: 'test-atlas', detailLevels: ['minimal', 'constellation', 'celestial', 'atlas'] };
 
-const compose = (input: Partial<JewelryInput> & { profile: ManufacturingProfile }): JewelryDesign =>
-  composeJewelry({ level: 'constellation', front: { kind: 'sky', sky: south }, ...input }, fonts);
+const compose = (input: Partial<EngravingInput> & { profile: ManufacturingProfile }): EngravingDesign =>
+  composeEngraving({ level: 'constellation', front: { kind: 'sky', sky: south }, ...input }, fonts);
 
 const stars = (els: readonly EngraveElement[]): EngraveDot[] => els.filter((e): e is EngraveDot => e.kind === 'dot' && e.source.type === 'star');
 
@@ -169,7 +169,7 @@ describe('pieza física en mm', () => {
     for (const d of stars(b.front.sheet.engrave).filter(far)) expect(drilledIdx.has(d.source.type === 'star' ? d.source.index : -1)).toBe(true);
     const report = a.front.report;
     expect(report.kind === 'sky' && report.omitted.forbidden).toBeGreaterThan(0);
-    const v = validateJewelry(a);
+    const v = validateEngraving(a);
     expect(v.ok).toBe(true);
     expect(v.certified).toBe(false);
     expect(v.basis).toBe('physical');
@@ -183,7 +183,7 @@ describe('pieza física en mm', () => {
 });
 
 describe('simplificación sin mover estrellas', () => {
-  const cases: readonly (readonly [string, ManufacturingProfile, SkyModel, JewelryInput['level']])[] = [
+  const cases: readonly (readonly [string, ManufacturingProfile, SkyModel, EngravingInput['level']])[] = [
     ['sur 25 constellation', P25, south, 'constellation'],
     ['norte 25 celestial', P25, north, 'celestial'],
     ['ártico 30 constellation', P30, arctic, 'constellation'],
@@ -228,7 +228,7 @@ describe('simplificación sin mover estrellas', () => {
           expect(Math.hypot(a.cx - b.cx, a.cy - b.cy) - a.r - b.r).toBeGreaterThanOrEqual(p.engraving.minSpacing);
         }
       }
-      expect(validateJewelry(design).errors).toEqual([]);
+      expect(validateEngraving(design).errors).toEqual([]);
     });
   }
 
@@ -253,7 +253,7 @@ describe('simplificación sin mover estrellas', () => {
   });
 
   it('las más brillantes se conservan y la densidad sigue al nivel y al tamaño', () => {
-    const count = (p: ManufacturingProfile, level: JewelryInput['level']): number => stars(compose({ profile: p, level }).front.sheet.engrave).length;
+    const count = (p: ManufacturingProfile, level: EngravingInput['level']): number => stars(compose({ profile: p, level }).front.sheet.engrave).length;
     const minimal20 = count(P20, 'minimal');
     const c25 = count(P25, 'constellation');
     const c30 = count(P30, 'constellation');
@@ -278,7 +278,7 @@ describe('simplificación sin mover estrellas', () => {
     expect(lines.length).toBeGreaterThan(0);
     const report = design.front.report;
     expect(report.kind === 'sky' && report.constellations.length).toBeGreaterThan(0);
-    const v = validateJewelry(design);
+    const v = validateEngraving(design);
     expect(v.errors).toEqual([]);
     expect(v.warnings.map((w) => w.code)).not.toContain('SEGMENT_TOO_SHORT');
   });
@@ -287,8 +287,8 @@ describe('simplificación sin mover estrellas', () => {
     const a = compose({ profile: H25, level: 'celestial', back: { kind: 'text', texts: { initials: 'AB', date: '01.02.2003' } } });
     const b = compose({ profile: H25, level: 'celestial', back: { kind: 'text', texts: { initials: 'AB', date: '01.02.2003' } } });
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
-    expect(exportJewelrySvg(a, 'front')).toBe(exportJewelrySvg(b, 'front'));
-    expect(exportJewelrySvg(a, 'back')).toBe(exportJewelrySvg(b, 'back'));
+    expect(exportEngravingSvg(a, 'front')).toBe(exportEngravingSvg(b, 'front'));
+    expect(exportEngravingSvg(a, 'back')).toBe(exportEngravingSvg(b, 'back'));
   });
 });
 
@@ -304,8 +304,8 @@ describe('niveles de detalle', () => {
 
   it('un nivel no habilitado es un error bloqueante', () => {
     const design = compose({ profile: P20, level: 'atlas' });
-    expect(validateJewelry(design).errors.map((e) => e.code)).toContain('LEVEL_NOT_ALLOWED');
-    expect(() => exportJewelrySvg(design, 'front')).toThrow(JewelryValidationError);
+    expect(validateEngraving(design).errors.map((e) => e.code)).toContain('LEVEL_NOT_ALLOWED');
+    expect(() => exportEngravingSvg(design, 'front')).toThrow(EngravingValidationError);
   });
 
   it('Minimal no dibuja líneas; Celestial agrega Luna o planetas', () => {
@@ -330,8 +330,8 @@ describe('reverso', () => {
       const xs = [...el.d.matchAll(/M(-?[\d.]+) /g)].map((m) => Number(m[1]));
       expect(xs[0]).toBeLessThan(xs.at(-1) ?? 0);
     }
-    expect(validateJewelry(design).errors).toEqual([]);
-    const svg = exportJewelrySvg(design, 'back');
+    expect(validateEngraving(design).errors).toEqual([]);
+    const svg = exportEngravingSvg(design, 'back');
     expect(svg).toContain('face="back"');
     expect(svg).toContain('mirrored="false"');
     expect(svg).not.toContain('Buenos Aires');
@@ -339,7 +339,7 @@ describe('reverso', () => {
 
   it('textos chicos por diseño (fecha y lugar en 20 mm) se componen a la altura mínima, no fallan', () => {
     const design = compose({ profile: P20, back: { kind: 'text', texts: { date: '25 · 11 · 2026', place: 'Rosario' } } });
-    expect(validateJewelry(design).errors).toEqual([]);
+    expect(validateEngraving(design).errors).toEqual([]);
     const back = design.back;
     if (back?.report.kind !== 'text') throw new Error('reverso');
     expect(back.report.lines.map((l) => l.role)).toEqual(['date', 'place']);
@@ -348,25 +348,25 @@ describe('reverso', () => {
 
   it('si no entra, error con largo máximo sugerido (nunca ilegible)', () => {
     const design = compose({ profile: P20, back: { kind: 'text', texts: { place: 'Villa General Belgrano, Calamuchita, Córdoba' } } });
-    const issue = validateJewelry(design).errors.find((e) => e.code === 'TEXT_DOES_NOT_FIT' || e.code === 'TEXT_TOO_LONG');
+    const issue = validateEngraving(design).errors.find((e) => e.code === 'TEXT_DOES_NOT_FIT' || e.code === 'TEXT_TOO_LONG');
     expect(issue).toBeDefined();
-    const fit = validateJewelry(design).errors.find((e) => e.code === 'TEXT_DOES_NOT_FIT');
+    const fit = validateEngraving(design).errors.find((e) => e.code === 'TEXT_DOES_NOT_FIT');
     expect(fit?.maxLength).toBeGreaterThan(5);
     expect(fit?.maxLength).toBeLessThan(40);
   });
 
   it('glifos sin soporte, tipografías no permitidas y segundo cielo no admitido', () => {
     const glyphs = compose({ profile: P25, back: { kind: 'text', texts: { name: 'Ana ❤' } } });
-    expect(validateJewelry(glyphs).errors.map((e) => e.code)).toContain('UNSUPPORTED_GLYPHS');
+    expect(validateEngraving(glyphs).errors.map((e) => e.code)).toContain('UNSUPPORTED_GLYPHS');
     const font = compose({ profile: P25, back: { kind: 'text', texts: { name: 'Ana' }, fonts: { name: 'serif-300' } } });
-    expect(validateJewelry(font).errors.map((e) => e.code)).toContain('FONT_NOT_ALLOWED');
+    expect(validateEngraving(font).errors.map((e) => e.code)).toContain('FONT_NOT_ALLOWED');
     const twoSkies20 = compose({ profile: P20, back: { kind: 'sky', sky: north } });
-    expect(validateJewelry(twoSkies20).errors.map((e) => e.code)).toContain('BACK_SKY_NOT_ALLOWED');
+    expect(validateEngraving(twoSkies20).errors.map((e) => e.code)).toContain('BACK_SKY_NOT_ALLOWED');
   });
 
   it('dos momentos: un cielo por cara en 30 mm, cada uno en su proyección', () => {
     const design = compose({ profile: P30, back: { kind: 'sky', sky: north } });
-    expect(validateJewelry(design).errors).toEqual([]);
+    expect(validateEngraving(design).errors).toEqual([]);
     const back = design.back;
     if (back === null) throw new Error('reverso');
     const { skyCenter: c, skyRadius: R } = design.piece;
@@ -384,20 +384,20 @@ describe('reverso', () => {
 
 describe('validación geométrica', () => {
   const base = compose({ profile: P25 });
-  const withFront = (engrave: readonly EngraveElement[]): JewelryDesign => ({ ...base, front: { ...base.front, sheet: { ...base.front.sheet, engrave } } });
-  const codes = (d: JewelryDesign): string[] => validateJewelry(d).errors.map((e) => e.code);
+  const withFront = (engrave: readonly EngraveElement[]): EngravingDesign => ({ ...base, front: { ...base.front, sheet: { ...base.front.sheet, engrave } } });
+  const codes = (d: EngravingDesign): string[] => validateEngraving(d).errors.map((e) => e.code);
   const first = stars(base.front.sheet.engrave)[0];
   if (first === undefined) throw new Error('estrella');
   const c = base.piece.skyCenter;
 
   it('el diseño base es válido y solo advierte que el perfil es provisional', () => {
-    const v = validateJewelry(base);
+    const v = validateEngraving(base);
     expect(v.ok).toBe(true);
     expect(v.warnings.map((w) => w.code)).toEqual(['PROFILE_PROVISIONAL']);
     expect(v.warnings[0]?.message).toMatch(/conceptual.*no es un archivo certificado/);
     expect(v.certified).toBe(false);
     expect(v.basis).toBe('conceptual');
-    expect(v.rendererVersion).toBe(JEWELRY_RENDERER_VERSION);
+    expect(v.rendererVersion).toBe(ENGRAVING_RENDERER_VERSION);
     expect(v.profile).toEqual({ id: P25.id, version: 2 });
   });
 
@@ -406,7 +406,7 @@ describe('validación geométrica', () => {
     const hole = drilled.piece.hole;
     if (hole === null) throw new Error('agujero');
     expect(codes(withFront([...base.front.sheet.engrave, { ...first, cx: 30 }]))).toContain('OUT_OF_AREA');
-    expect(validateJewelry({ ...drilled, front: { ...drilled.front, sheet: { ...drilled.front.sheet, engrave: [{ ...first, cx: hole.cx, cy: hole.cy }] } } }).errors.map((e) => e.code)).toContain('IN_FORBIDDEN_ZONE');
+    expect(validateEngraving({ ...drilled, front: { ...drilled.front, sheet: { ...drilled.front.sheet, engrave: [{ ...first, cx: hole.cx, cy: hole.cy }] } } }).errors.map((e) => e.code)).toContain('IN_FORBIDDEN_ZONE');
     expect(codes(withFront([{ ...first, r: 0.04 }]))).toContain('DOT_TOO_SMALL');
     expect(codes(withFront([{ ...first, cx: Number.NaN }]))).toContain('NON_FINITE');
     expect(codes(withFront([first, { ...first, cx: first.cx + first.r * 2 + 0.05 }]))).toContain('SPACING_TOO_SMALL');
@@ -418,18 +418,18 @@ describe('validación geométrica', () => {
     const big = { kind: 'dot' as const, cx: c.x, cy: c.y, r: 6, source: { type: 'border' as const } };
     expect(codes(withFront([big]))).toEqual(expect.arrayContaining(['DENSITY_EXCESSIVE', 'LOCAL_DENSITY_EXCESSIVE']));
     expect(codes({ ...base, piece: { ...base.piece, width: 26 } })).toContain('INCONSISTENT_DIMENSIONS');
-    expect(validateJewelry(withFront([])).warnings.map((w) => w.code)).toContain('EMPTY_FACE');
+    expect(validateEngraving(withFront([])).warnings.map((w) => w.code)).toContain('EMPTY_FACE');
   });
 });
 
 describe('exportación de fabricación', () => {
   const design = compose({ profile: P25, level: 'celestial', back: { kind: 'text', texts: { initials: 'L & M', date: '05.12.2024', place: 'Buenos Aires' } } });
-  const svg = exportJewelrySvg(design, 'front');
+  const svg = exportEngravingSvg(design, 'front');
 
   it('SVG en mm, solo trazados absolutos, sin estilos ni recursos', () => {
     expect(svg).toContain('width="25mm" height="25mm" viewBox="0 0 25 25"');
     expect(svg).toContain('<g id="engrave-front">');
-    expect(svg).toContain(`renderer="${JEWELRY_RENDERER_VERSION}"`);
+    expect(svg).toContain(`renderer="${ENGRAVING_RENDERER_VERSION}"`);
     expect(svg).toContain(`profile="${P25.id}" profile-version="2"`);
     expect(svg).toContain('certification="conceptual-not-certified"');
     expect(svg).toContain('NO es un archivo certificado');
@@ -446,7 +446,7 @@ describe('exportación de fabricación', () => {
   });
 
   it('la referencia va en un archivo aparte, marcado como no grabable', () => {
-    const ref = exportJewelryReferenceSvg(design, 'front');
+    const ref = exportEngravingReferenceSvg(design, 'front');
     expect(ref).toContain('NO GRABAR');
     expect(ref).toContain('data-engrave="false"');
     for (const id of ['ref-outline', 'ref-keepout', 'ref-alignment', 'ref-inspection']) expect(ref).toContain(`id="${id}"`);
@@ -455,20 +455,20 @@ describe('exportación de fabricación', () => {
 
   it('el preview usa exactamente los trazados que se fabrican', () => {
     for (const side of ['front', 'back'] as const) {
-      const preview = renderJewelryPreviewSvg(design, { side });
+      const preview = renderEngravingPreviewSvg(design, { side });
       const group = /<g data-layer="engrave">([\s\S]*?)<\/g>/.exec(preview)?.[1] ?? '';
       const previewDs = [...group.matchAll(/ d="([^"]*)"/g)].map((m) => m[1]);
       const face = side === 'front' ? design.front : design.back;
       const fabricated = (face?.sheet.engrave ?? []).map((el) => engravePathData(el).d);
       expect(previewDs).toEqual(fabricated);
-      const fabricationSvg = exportJewelrySvg(design, side);
+      const fabricationSvg = exportEngravingSvg(design, side);
       for (const d of fabricated) expect(fabricationSvg).toContain(`d="${d}"`);
     }
   });
 
   it('el preview no tiene datos de máquina y cambia de acabado sin tocar la geometría', () => {
-    const silver = renderJewelryPreviewSvg(design, { side: 'front' });
-    const black = renderJewelryPreviewSvg(design, { side: 'front', finish: 'black-coating' });
+    const silver = renderEngravingPreviewSvg(design, { side: 'front' });
+    const black = renderEngravingPreviewSvg(design, { side: 'front', finish: 'black-coating' });
     expect(silver).not.toBe(black);
     const geometry = (s: string): string[] => [...(/<g data-layer="engrave">([\s\S]*?)<\/g>/.exec(s)?.[1] ?? '').matchAll(/ d="([^"]*)"/g)].map((m) => m[1] ?? '');
     expect(geometry(silver)).toEqual(geometry(black));
@@ -476,7 +476,7 @@ describe('exportación de fabricación', () => {
     // La argolla es decorativa: va detrás de la pieza y no altera el grabado.
     expect(silver.indexOf('data-layer="bail"')).toBeGreaterThan(-1);
     expect(silver.indexOf('data-layer="bail"')).toBeLessThan(silver.indexOf('data-layer="engrave"'));
-    expect(geometry(renderJewelryPreviewSvg(design, { side: 'front', bail: false }))).toEqual(geometry(silver));
+    expect(geometry(renderEngravingPreviewSvg(design, { side: 'front', bail: false }))).toEqual(geometry(silver));
   });
 });
 
@@ -508,7 +508,7 @@ describe('superficie artística completa', () => {
     for (const p of DEFAULT_MANUFACTURING_PROFILES) {
       for (const { level } of listDetailLevels(p).filter((l) => l.enabled)) {
         const design = compose({ profile: p, level, back: { kind: 'text', texts: { date: '05.12.2024', place: 'Rosario' } } });
-        const v = validateJewelry(design);
+        const v = validateEngraving(design);
         expect(v.errors, `${p.id} ${level}`).toEqual([]);
         expect(v.certified).toBe(false);
         const r = design.front.report;
@@ -539,7 +539,7 @@ describe('superficie artística completa', () => {
     expect(a.piece.skyCenter).toEqual(b.piece.skyCenter);
     expect(a.piece.skyRadius).toBe(b.piece.skyRadius);
     for (const d of stars(a.front.sheet.engrave)) expect(d.cx > 10.5 - d.r && d.cx < 14.5 + d.r && d.cy > 10.5 - d.r && d.cy < 14.5 + d.r).toBe(false);
-    const errors = validateJewelry(a).errors;
+    const errors = validateEngraving(a).errors;
     expect(errors.map((e) => e.code)).toContain('IN_FORBIDDEN_ZONE');
     expect(a.back?.sheet.engrave).toEqual([]);
   });
@@ -609,7 +609,7 @@ describe('archivo de fabricación DXF', () => {
       writeFileSync(`${samples}/front.dxf`, exportSheetDxf(design.front.sheet));
       writeFileSync(`${samples}/back.dxf`, dxf);
       writeFileSync(`${samples}/back-reference.dxf`, withReference);
-      writeFileSync(`${samples}/front.svg`, exportJewelrySvg(design, 'front'));
+      writeFileSync(`${samples}/front.svg`, exportEngravingSvg(design, 'front'));
     }
   });
 });

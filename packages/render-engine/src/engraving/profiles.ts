@@ -1,5 +1,5 @@
 import type { FontKey } from '../fonts.ts';
-import type { DetailLevel, JewelryFinish, ManufacturingProfile, PieceShape } from './types.ts';
+import type { DetailLevel, EngravingFinish, ManufacturingProfile, PieceShape } from './types.ts';
 
 /**
  * Versión del motor de grabado. Va en cada archivo exportado y en cada diseño: un diseño guardado
@@ -10,7 +10,7 @@ import type { DetailLevel, JewelryFinish, ManufacturingProfile, PieceShape } fro
  * perforaciones y zonas son una máscara física que recorta sin mover. Cambia la escala y el centro
  * de TODA carta compuesta con 1.x (las posiciones de las estrellas en mm no se pueden reproducir).
  */
-export const JEWELRY_RENDERER_VERSION = '2.0.0';
+export const ENGRAVING_RENDERER_VERSION = '2.0.0';
 
 const NOTE_V1 =
   'Valores PROVISIONALES de desarrollo, tomados de bibliografía sobre grabado láser: spot estimado ' +
@@ -33,7 +33,7 @@ const ART_MARGIN = 1.0;
 const TEXT_FONTS: readonly FontKey[] = ['sans-500', 'sans-600', 'mono-400'];
 
 interface FinishSpec {
-  readonly finish: JewelryFinish;
+  readonly finish: EngravingFinish;
   readonly code: string;
   readonly label: string;
   readonly effect: 'dark-mark' | 'coating-removal';

@@ -1,7 +1,7 @@
 import { describeIssue, describePiece } from './english.ts';
 import { buildClientSky, fromClientSky, resolveCivilTime, type StarCatalog } from '@astraeon/astro-engine';
 import { loadFontLibrary, loadSkyDataWith } from '@astraeon/poster-export';
-import { DEFAULT_MANUFACTURING_PROFILES, composeJewelry, exportSheetDxf, exportSheetSvg, findManufacturingProfile, renderJewelryPreview, validateJewelry, type Scene, type BackTextRole, type DetailLevel } from '@astraeon/render-engine';
+import { DEFAULT_MANUFACTURING_PROFILES, composeEngraving, exportSheetDxf, exportSheetSvg, findManufacturingProfile, renderEngravingPreview, validateEngraving, type Scene, type BackTextRole, type DetailLevel } from '@astraeon/render-engine';
 import { parseArgs } from 'node:util';
 import { UsageError, joinNegativeNumbers, parseMoment, type Moment } from './args.ts';
 
@@ -112,11 +112,11 @@ export function engrave(request: EngraveSpec, stars: StarCatalog): EngraveResult
   const profile = findManufacturingProfile(request.profileId, undefined, DEFAULT_MANUFACTURING_PROFILES);
   if (profile === undefined) throw new UsageError(`Unknown piece "${request.profileId}". List them with "astraeon profiles" (list_designs in the MCP server).`);
   const sky = fromClientSky(buildClientSky({ utcMs: resolveCivilTime(request.local, request.timeZone).utcMs, latitude: request.latitude, longitude: request.longitude }, loadSkyDataWith(stars)));
-  const design = composeJewelry(
+  const design = composeEngraving(
     { profile, level: request.level, language: 'en', front: { kind: 'sky', sky }, ...(Object.keys(request.back).length > 0 && { back: { kind: 'text' as const, texts: request.back } }) },
     loadFontLibrary(),
   );
-  const validation = validateJewelry(design);
+  const validation = validateEngraving(design);
   if (!validation.ok) {
     throw new UsageError(`This design cannot be engraved on "${profile.id}":\n${validation.errors.map((e) => `  - ${describeIssue(e)}`).join('\n')}`);
   }
@@ -137,7 +137,7 @@ export function engrave(request: EngraveSpec, stars: StarCatalog): EngraveResult
   ];
   // Both sides when the piece has a back; a 10 mm bar under it gives the real size. No ring or
   // chain: the built-in pieces have no hole, and the picture should not suggest one.
-  const simulated = renderJewelryPreview(design, { side: design.back === null ? 'front' : 'both', scaleBar: true, bail: false });
+  const simulated = renderEngravingPreview(design, { side: design.back === null ? 'front' : 'both', scaleBar: true, bail: false });
   const preview: Scene = { ...simulated, title: `Simulation of ${describePiece(profile)}`, description: 'Computer-generated view of the engraved piece, not a photograph. The bar under the piece is 10 mm.' };
   return { file, preview, notes };
 }
