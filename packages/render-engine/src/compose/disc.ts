@@ -386,7 +386,7 @@ export function composeDisc(input: DiscInput): DiscResult {
     const tracking = serif ? 0.02 : 0.08;
     for (const { star, point, r } of drawn) {
       if (star.magnitude > 1.6) break;
-      const value = star.nameEs ?? star.name;
+      const value = input.lex.language === 'en' ? star.name : (star.nameEs ?? star.name);
       if (value === undefined) continue;
       const width = fonts.measure(value, font, size, tracking);
       const gap = r + size * 0.45;

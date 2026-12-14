@@ -62,7 +62,8 @@ function number(name: string, raw: string | undefined, min: number, max: number)
 /** `--date`, `--time`, `--tz`, `--lat`, `--lon`, validated. */
 export function parseMoment(values: { readonly date?: string | undefined; readonly time?: string | undefined; readonly tz?: string | undefined; readonly lat?: string | undefined; readonly lon?: string | undefined }, suffix = ''): Moment {
   const date = values.date;
-  if (date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new UsageError(`--date${suffix} is required, as YYYY-MM-DD.`);
+  if (date === undefined) throw new UsageError(`--date${suffix} is required, as YYYY-MM-DD.`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new UsageError(`--date${suffix} must be written as YYYY-MM-DD.`);
   if (values.time !== undefined && !/^\d{2}:\d{2}$/.test(values.time)) throw new UsageError(`--time${suffix} must be HH:mm (24 h, local time at the place).`);
   if (values.tz === undefined || values.tz === '') throw new UsageError(`--tz${suffix} is required: the IANA time zone of the place, e.g. America/Argentina/Buenos_Aires.`);
   return {

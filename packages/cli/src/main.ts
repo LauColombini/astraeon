@@ -73,7 +73,8 @@ export const defaultCatalog: NonNullable<CliIo['catalog']> = (options) =>
           const tenth = event.totalBytes === null ? 0 : Math.floor((event.receivedBytes / event.totalBytes) * 10);
           if (tenth > lastTenth && lastTenth !== -1 && tenth < 10) options.onProgress(`  ${String(tenth * 10)} %`);
           lastTenth = Math.max(lastTenth, tenth);
-        } else if (event.phase === 'verify') options.onProgress('Verifying its checksum …');
+        } else if (event.phase === 'source-failed') options.onProgress(`${new URL(event.url).host} did not answer; trying the next source …`);
+        else if (event.phase === 'verify') options.onProgress('Verifying its checksum …');
         else if (event.phase === 'build') options.onProgress('Building the catalogue …');
       };
     })(),

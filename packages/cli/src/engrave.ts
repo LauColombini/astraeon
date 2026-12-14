@@ -116,13 +116,16 @@ export function engrave(request: EngraveSpec, stars: StarCatalog): EngraveResult
   }
   const face = request.side === 'front' ? design.front : design.back;
   if (face === null) throw new UsageError('This design has no back side.');
-  const file = request.format === 'dxf' ? exportSheetDxf(face.sheet, { includeReference: request.reference }) : exportSheetSvg(face.sheet, { side: request.side, includeReference: request.reference });
+  const file = request.format === 'dxf' ? exportSheetDxf(face.sheet, { includeReference: request.reference }) : exportSheetSvg(face.sheet, { side: request.side, includeReference: request.reference, language: 'en' });
   const notes = [
     `Piece: ${describePiece(profile)} (${mm(face.sheet.width)} × ${mm(face.sheet.height)} mm). Units are millimetres; the top of the piece is up and nothing is mirrored.`,
     ...(validation.certified ? [] : ['This profile is a nominal shape, not a measured part: measure your blank, adjust if needed and test on scrap material first.']),
     'The file describes geometry only. Power, speed and passes depend on your machine and material and are not included.',
     ...(request.reference ? ['The REFERENCE layer (outline, safe area, alignment) is for inspection: do not engrave it.'] : []),
-    ...validation.warnings.slice(0, 5).map((w) => `Warning ${describeIssue(w)}.`),
+    ...validation.warnings
+      .filter((w) => w.side === undefined || w.side === request.side)
+      .slice(0, 5)
+      .map((w) => `Warning ${describeIssue(w)}.`),
   ];
   return { file, notes };
 }

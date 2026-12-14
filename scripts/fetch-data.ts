@@ -20,6 +20,10 @@ let reported = 0;
 const ensured = await ensureStarCatalog({
   ...(localFile !== undefined && { localFile }),
   onProgress: (event) => {
+    if (event.phase === 'source-failed') {
+      console.error(`${new URL(event.url).host} did not answer; trying the next source …`);
+      return;
+    }
     if (event.phase !== 'download') {
       console.error(event.phase === 'cached' ? 'Star catalogue already cached.' : `${event.phase} …`);
       return;

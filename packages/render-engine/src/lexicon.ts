@@ -103,5 +103,8 @@ export function projectionLine(lex: Lexicon, kind: ChartProjection['kind']): str
 
 /** Nombre de una constelación: en inglés se usa el nombre latino oficial, que es el que traen las cartas. */
 export function constellationName(lex: Lexicon, c: { readonly latinName: string; readonly spanishName: string }): string {
-  return lex.language === 'en' ? c.latinName : c.spanishName;
+  if (lex.language !== 'en') return c.spanishName;
+  // Los datos separan las palabras del nombre latino con un espacio fino que las tipografías no
+  // tienen, y escriben «Maior» a la manera clásica; la forma oficial de la IAU es «Major».
+  return c.latinName.replace(/[\u2000-\u200a\u00a0]/g, ' ').replace(/\bMaior\b/g, 'Major');
 }

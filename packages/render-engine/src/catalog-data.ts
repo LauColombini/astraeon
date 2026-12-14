@@ -1921,8 +1921,8 @@ export const PALETTE_INFO_LIST: readonly PaletteInfo[] = [
     "occasionName": "Dos colores",
     "swatches": {
       "dark": {
-        "paper": "#7a1820",
-        "disc": "#871d26",
+        "paper": "#6e141c",
+        "disc": "#7a1821",
         "ink": "#fbf4ee",
         "accent": "#fbf4ee"
       },

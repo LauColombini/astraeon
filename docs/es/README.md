@@ -45,7 +45,7 @@ diseños y los tamaños. Si no sabés la hora, no pongas `--time`: el mapa no la
 
 ## Archivos para fabricar
 
-`astraeon engrave` compone el mismo cielo para una pieza chica (redonda o corazón, de 20 a 30 mm)
+`astraeon engrave` compone el mismo cielo para una pieza chica (redonda, de 20 a 30 mm, o corazón, de 20 o 25 mm)
 y escribe SVG o DXF en milímetros. `astraeon profiles` lista las piezas.
 
 - Los archivos describen **solo geometría**. La potencia, la velocidad y las pasadas dependen de tu

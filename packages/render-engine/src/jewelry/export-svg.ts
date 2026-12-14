@@ -120,21 +120,22 @@ export function engravePathData(element: EngraveElement): { readonly d: string; 
 
 const escapeAttr = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function header(sheet: FabricationSheet, kind: 'engrave' | 'reference'): string[] {
+function header(sheet: FabricationSheet, kind: 'engrave' | 'reference', english = false): string[] {
   const meta = Object.entries(sheet.meta)
     .map(([k, v]) => ` ${k.replace(/[^a-z0-9-]/gi, '')}="${escapeAttr(String(v))}"`)
     .join('');
-  const what = kind === 'engrave' ? 'archivo de grabado' : 'REFERENCIA - NO GRABAR';
+  const what = kind === 'engrave' ? (english ? 'engraving file' : 'archivo de grabado') : english ? 'REFERENCE - DO NOT ENGRAVE' : 'REFERENCIA - NO GRABAR';
   const certification = sheet.meta['certification'];
   const warning =
     certification === 'conceptual-not-certified'
-      ? ['<!-- DISEÑO CONCEPTUAL de superficie completa: perfil sin pieza física validada. NO es un archivo certificado para fabricación. -->']
+      ? [english ? '<!-- CONCEPTUAL DESIGN over the full surface: a nominal piece, not validated with a physical part. NOT a file certified for manufacturing. -->' : '<!-- DISEÑO CONCEPTUAL de superficie completa: perfil sin pieza física validada. NO es un archivo certificado para fabricación. -->']
       : certification === 'provisional-not-certified'
-        ? ['<!-- Perfil físico PROVISIONAL: NO es un archivo certificado para fabricación hasta validar la pieza. -->']
+        ? [english ? '<!-- PROVISIONAL physical profile: NOT a file certified for manufacturing until the piece is validated. -->' : '<!-- Perfil físico PROVISIONAL: NO es un archivo certificado para fabricación hasta validar la pieza. -->']
         : [];
+  const renderer = escapeAttr(String(sheet.meta['renderer'] ?? ''));
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    `<!-- Astraeon · grabado · ${what} · renderer ${escapeAttr(String(sheet.meta['renderer'] ?? ''))} · unidades: mm · parte superior arriba, sin espejar -->`,
+    english ? `<!-- Astraeon · engraving · ${what} · renderer ${renderer} · units: mm · top of the piece is up, not mirrored -->` : `<!-- Astraeon · grabado · ${what} · renderer ${renderer} · unidades: mm · parte superior arriba, sin espejar -->`,
     ...warning,
     `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${n(sheet.width)}mm" height="${n(sheet.height)}mm" viewBox="0 0 ${n(sheet.width)} ${n(sheet.height)}">`,
     `<metadata><astraeon:fabrication xmlns:astraeon="urn:astraeon:jewelry:fabrication:1" kind="${kind}"${meta}/></metadata>`,
@@ -179,9 +180,9 @@ function referenceGroups(reference: readonly ReferenceElement[]): string[] {
 }
 
 /** SVG de grabado de una hoja (sin referencia, salvo que se pida una vista de inspección). */
-export function exportSheetSvg(sheet: FabricationSheet, options: { readonly side?: string; readonly includeReference?: boolean } = {}): string {
+export function exportSheetSvg(sheet: FabricationSheet, options: { readonly side?: string; readonly includeReference?: boolean; readonly language?: 'es' | 'en' } = {}): string {
   const side = options.side ?? String(sheet.meta['face'] ?? 'sheet');
-  const out = [...header(sheet, 'engrave'), ...engraveGroups(sheet, side)];
+  const out = [...header(sheet, 'engrave', options.language === 'en'), ...engraveGroups(sheet, side)];
   if (options.includeReference === true) out.push(...referenceGroups(sheet.reference));
   out.push('</svg>');
   return `${out.join('\n')}\n`;

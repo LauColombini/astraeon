@@ -4,7 +4,7 @@
  *
  *   npm run samples -w @astraeon/poster-export -- [dirSalida] [sizeId]
  */
-import { renderSvg, STYLE_IDS, type PosterSizeId } from '@astraeon/render-engine';
+import { POSTER_STYLES, renderSvg, STYLE_IDS, type PosterSizeId } from '@astraeon/render-engine';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildPoster, exportWebp, type PosterSpec } from '../src/index.ts';
@@ -23,7 +23,8 @@ const base: Omit<PosterSpec, 'styleId' | 'sizeId'> = {
   dedication: 'Bajo este cielo nos encontramos.\nDesde entonces, todas las noches se parecen un poco a esta.',
 };
 
-for (const styleId of STYLE_IDS) {
+// Los diseños de dos cielos piden un segundo momento: esta muestra recorre solo los de un cielo.
+for (const styleId of STYLE_IDS.filter((id) => POSTER_STYLES[id].skyCount === 1)) {
   const started = performance.now();
   const poster = buildPoster({ ...base, styleId, sizeId });
   const composed = performance.now();

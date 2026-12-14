@@ -64,6 +64,7 @@ export interface EnsureStarCatalogOptions {
 
 export type StarCatalogProgress =
   | { readonly phase: 'download'; readonly url: string; readonly receivedBytes: number; readonly totalBytes: number | null }
+  | { readonly phase: 'source-failed'; readonly url: string }
   | { readonly phase: 'verify' | 'build' | 'cached' };
 
 export interface EnsuredStarCatalog {
@@ -154,7 +155,7 @@ function inflateIfGzip(bytes: Buffer): Buffer {
 }
 
 function manualHint(cacheDir: string): string {
-  return `You can download hip_main.dat by hand (catalogue I/239 at CDS, or from https://www.cosmos.esa.int/web/hipparcos/catalogues) and pass it as a local file; the result is kept in ${cacheDir}.`;
+  return `You can download hip_main.dat by hand (catalogue I/239 at CDS, or from https://www.cosmos.esa.int/web/hipparcos/catalogues) and import it with "astraeon data fetch --file hip_main.dat"; the result is kept in ${cacheDir}.`;
 }
 
 /**
@@ -195,6 +196,7 @@ export async function ensureStarCatalog(options: EnsureStarCatalogOptions = {}):
           break;
         } catch (error) {
           failures.push(`${url}: ${error instanceof Error ? error.message : String(error)}`);
+          options.onProgress?.({ phase: 'source-failed', url });
         }
       }
     }
