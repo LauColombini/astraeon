@@ -1,0 +1,38 @@
+# Makes a GitHub pre-release when a version tag is pushed: runs the checks again, then attaches the
+# list of every dependency and its licence (SBOM, CycloneDX). It publishes nothing to npm.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ASTRAEON_DATA_DIR: ${{ github.workspace }}/.astraeon-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: .astraeon-data
+          key: star-catalogue-hipparcos-v1
+          enableCrossOsArchive: true
+      - run: npm run data
+      - run: npm run check
+      - run: npm sbom --sbom-format cyclonedx --omit dev > astraeon-sbom.cdx.json
+      - run: gh release create "$GITHUB_REF_NAME" --prerelease --title "$GITHUB_REF_NAME" --notes-file .github/release-notes.md astraeon-sbom.cdx.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

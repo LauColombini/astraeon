@@ -217,7 +217,7 @@ What it can and cannot do on your machine:
 | | Status |
 |---|---|
 | Star maps to PDF, PNG and SVG from the command line | Works; covered by tests |
-| Engraving files, SVG and DXF, with a simulated picture of the piece | Works; DXF checked with ezdxf (reads and audits clean). Not yet opened in LightBurn, Inkscape, LibreCAD or run on a real machine |
+| Engraving files, SVG and DXF, with a simulated picture of the piece | Works; the DXF was read and drawn with an independent library (ezdxf): clean audit, right size in millimetres, and the same drawing as the preview. Not yet opened in LightBurn or EZCAD, nor run on a real machine |
 | MCP server over stdio | Works with the official SDK client and inside Claude Code (one real session: a map and a refused path). Other agent applications untried |
 | Maps with two skies (four designs) | Works from the command line and in the MCP server (`second_sky`) |
 | Maps in English or Spanish (`--lang`) | Works. Design names and summaries are listed in English only |
