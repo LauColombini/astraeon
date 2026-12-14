@@ -1,5 +1,5 @@
 import { AstroInputError, type StarCatalog } from '@astraeon/astro-engine';
-import { DESIGNS_EN, FORMATS, PREVIEW_DPI, UsageError, defaultCatalog, clockNote, describeAstroError, describePiece, engrave, renderMap } from '@astraeon/cli';
+import { DESIGNS_EN, FORMATS, PREVIEW_DPI, UsageError, defaultCatalog, clockNote, describeAstroError, describePiece, engrave, renderMapWithNotes } from '@astraeon/cli';
 import { STAR_CATALOG_CREDIT, StarCatalogError, defaultDataDirectory, exportPng } from '@astraeon/poster-export';
 import { BACK_TEXT_LIMITS, DEFAULT_MANUFACTURING_PROFILES, POSTER_SIZES, POSTER_STYLES, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -25,7 +25,12 @@ const isSize = (id: string): id is PosterSizeId => Object.hasOwn(POSTER_SIZES, i
 const moment = {
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Calendar date at the place, YYYY-MM-DD. Years 1900 to 2050.'),
   time: z.string().regex(/^\d{2}:\d{2}$/).optional().describe('Local time at the place, HH:mm (24 h). Omit it if unknown: midnight is used and no time is printed.'),
-  time_zone: z.string().min(1).max(64).describe('IANA time zone of the place, e.g. "America/Argentina/Buenos_Aires". Never guess it from an offset.'),
+  time_zone: z
+    .string()
+    .min(1)
+    .max(64)
+    .refine((zone) => !/^(?:UTC|GMT|Etc\/GMT)?\s*[+-]?\s*\d/i.test(zone.trim()), 'Use an IANA time zone name such as Europe/Madrid, not a UTC offset.')
+    .describe('IANA time zone of the place, e.g. "America/Argentina/Buenos_Aires". A UTC offset such as "+01:00" is refused: it does not know daylight saving.'),
   latitude: z.number().min(-90).max(90).describe('Degrees, north positive.'),
   longitude: z.number().min(-180).max(180).describe('Degrees, east positive.'),
 };
@@ -59,7 +64,7 @@ const EngraveInput = z.strictObject({
   back_name: z.string().max(BACK_TEXT_LIMITS.name).optional().describe('Text engraved on the back: a name or a word.'),
   back_date: z.string().max(BACK_TEXT_LIMITS.date).optional().describe('Text engraved on the back: the date, written as the person wants it.'),
   back_place: z.string().max(BACK_TEXT_LIMITS.place).optional().describe('Text engraved on the back: the place.'),
-  format: z.enum(['svg', 'dxf']).default('svg'),
+  format: z.enum(['svg', 'dxf']).default('svg').describe('dxf: what the software of fibre and galvo lasers imports (stars are outlines to fill or hatch). svg: what the software of diode and CO2 lasers usually takes (stars are filled). Ask which laser the person has; make both if unsure.'),
   reference_layer: z.boolean().default(false).describe('Add the outline and safe-area layer, for inspection only.'),
   preview: z.boolean().default(true).describe('Also write a PNG that simulates how the engraved piece would look (both sides if there is a back). Show it to the person before they make anything.'),
   file_name: fileName,
@@ -162,7 +167,7 @@ export function createServer(options: ServerOptions): McpServer {
         const other = input.second_sky;
         if (twoSkies && other === undefined) throw new UsageError(`Design "${input.style}" draws two skies: add second_sky with its date, time_zone, latitude and longitude.`);
         if (!twoSkies && (other !== undefined || input.caption !== '')) throw new UsageError(`Design "${input.style}" draws one sky. Choose a design with skies: 2 from list_designs, or remove second_sky and caption.`);
-        const bytes = await renderMap(
+        const { bytes, lightNote } = await renderMapWithNotes(
           {
             local: `${input.date}T${input.time ?? '00:00'}`,
             timeZone: input.time_zone,
@@ -190,7 +195,7 @@ export function createServer(options: ServerOptions): McpServer {
         const notes = [{ local: `${input.date}T${input.time ?? '00:00'}`, timeZone: input.time_zone, showTime: input.time !== undefined }, ...(other === undefined ? [] : [{ local: `${other.date}T${other.time ?? '00:00'}`, timeZone: other.time_zone, showTime: other.time !== undefined }])]
           .map(clockNote)
           .filter((note) => note !== null);
-        return text([`Wrote ${path} (${input.format.toUpperCase()}, ${String(bytes.byteLength)} bytes).`, ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'));
+        return text([`Wrote ${path} (${input.format.toUpperCase()}, ${String(bytes.byteLength)} bytes).`, ...(lightNote === null ? [] : [lightNote]), ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'));
       }),
   );
 

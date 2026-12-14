@@ -18,7 +18,7 @@ There is no build step: the TypeScript sources run directly.
 ```bash
 node packages/cli/bin/astraeon.mjs render \
   --date 2021-11-20 --time 18:00 --tz Europe/Madrid --lat 40.4168 --lon -3.7038 \
-  --place "Madrid" --title "Our night" --out our-night.pdf
+  --place "Madrid" --title "Our night" --out madrid-2021.pdf
 ```
 
 - You need a date, a place and, if the person knows it, the local time. Turn the place into decimal
@@ -29,9 +29,13 @@ node packages/cli/bin/astraeon.mjs render \
   fix. 1: it failed.
 - Nothing is overwritten without `--force`. Prefer another file name.
 - Limits: dates from 1900 to 2050; title up to 60 characters, place up to 80; Latin script only.
+  Long texts are shortened with "…" or can run off the page in some designs: look at the result,
+  and prefer a short title and "City, Country" for the place.
+- Two skies on one map: add `--date2`, `--time2`, `--tz2`, `--lat2`, `--lon2`, `--place2` and a
+  two-sky design (`--style two-skies-side`, `two-skies-stacked`, `two-skies-overlap` or `two-hearts`).
 - `--lang es` prints the map's own words in Spanish (default: English).
-- Notes printed on stderr (a clock time skipped or repeated by daylight saving, warnings about an
-  engraving) are for the person: pass them on.
+- Notes printed on stderr (a clock time skipped or repeated by daylight saving, the Sun being up at
+  that moment, warnings about an engraving) are for the person: pass them on.
 - For an engraving use `engrave` with `--preview piece.png` and show the picture before anyone makes
   anything. See the README section "Engraving".
 - Do not describe what is in the sky unless the tool told you, and never give laser power, speed or
@@ -43,7 +47,7 @@ The longer version of this is `skills/astraeon-star-map/SKILL.md`. If the MCP se
 ## Change the code
 
 ```bash
-npm run check        # type-check, lint and all tests; must pass before you finish
+npm run check        # type-check and all tests; must pass before you finish
 ```
 
 | Package | What it is | Rule |

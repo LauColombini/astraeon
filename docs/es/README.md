@@ -36,12 +36,12 @@ npm run data          # una sola vez: descarga el catálogo estelar (53 MB) y lo
 node packages/cli/bin/astraeon.mjs render \
   --date 1997-05-06 --time 22:00 --tz America/Argentina/Buenos_Aires \
   --lat -34.6037 --lon -58.3816 --place "Buenos Aires, Argentina" \
-  --title "Nuestra noche" --out nuestra-noche.pdf
+  --title "Nuestra noche" --lang es --out nuestra-noche.pdf
 ```
 
 El formato sale del nombre del archivo: `.pdf` (vectorial, el que conviene imprimir), `.png` o
-`.svg`. `npx astraeon help` muestra todas las opciones; `astraeon styles` y `astraeon sizes` listan los
-diseños y los tamaños. Si no sabés la hora, no pongas `--time`: el mapa no la imprime.
+`.svg`. `npx astraeon help` muestra todas las opciones; `npx astraeon styles` y `npx astraeon sizes` listan los
+diseños y los tamaños. Sin `--lang es` el mapa sale en inglés. Si no sabés la hora, no pongas `--time`: el mapa no la imprime.
 
 ## Grabado: archivos para máquinas láser
 
@@ -50,8 +50,8 @@ una chapa), y la herramienta escribe el archivo que necesita la grabadora láser
 importa el software de los láseres de fibra) o **SVG** (el que suelen tomar los de diodo y CO2), los
 dos en milímetros y a tamaño real.
 
-`astraeon engrave` compone el cielo para la pieza (redonda, de 20 a 30 mm, o corazón, de 20 o 25 mm);
-`astraeon profiles` lista las piezas, y `--preview pieza.png` agrega una imagen simulada para mirarla
+`npx astraeon engrave` compone el cielo para la pieza (redonda, de 20 a 30 mm, o corazón, de 20 o 25 mm);
+`npx astraeon profiles` lista las piezas, y `--preview pieza.png` agrega una imagen simulada para mirarla
 antes de fabricar nada. Las piezas son datos simples y cada paso está separado, así que sumar piezas
 medidas, formas, materiales o formatos no obliga a tocar el resto: el README en inglés dice por
 dónde.

@@ -30,7 +30,7 @@ node packages/cli/bin/astraeon.mjs render \
   --title "Our night" --style celestial-noir --size a3 --out our-night.pdf
 ```
 
-- `astraeon styles`, `astraeon sizes` and `astraeon profiles` list the valid ids. Do not invent ids.
+- `npx astraeon styles`, `npx astraeon sizes` and `npx astraeon profiles` list the valid ids. Do not invent ids.
 - PDF is the format to print. PNG takes `--dpi` (72 to 600). `--bleed` adds 3 mm for a print shop.
 - The first run downloads the star catalogue once (about 53 MB). `astraeon data status` shows
   whether it is there. If the machine is offline, say so instead of retrying.
@@ -43,6 +43,12 @@ node packages/cli/bin/astraeon.mjs render \
   night", ask for an approximate time.
 - The map prints its own words (date, cardinal points, planet, Moon and constellation names) in
   English by default; pass `--lang es` for Spanish. Use the language of the person the map is for.
+- Two skies on one map: add `--date2`, `--time2`, `--tz2`, `--lat2`, `--lon2`, `--place2` and one of
+  the two-sky designs (`two-skies-side`, `two-skies-stacked`, `two-skies-overlap`, `two-hearts`).
+- Keep the title short and the place as "City, Country": long texts are shortened or can run off
+  the page. Look at the result before handing it over.
+- If the command says the Sun was up or it was twilight at that moment, tell the person: the map is
+  still right, but they may have meant a later hour.
 - If the command prints a note about the clock time (a time skipped or repeated by a daylight-saving
   change), tell the person: they may want to check the time.
 

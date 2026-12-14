@@ -76,7 +76,12 @@ const ISSUES_EN: Readonly<Record<JewelryIssue['code'], string>> = {
 
 /** One engraving check in English. */
 export function describeIssue(issue: JewelryIssue): string {
-  return `${issue.code}${issue.side === undefined ? '' : ` (${issue.side})`}: ${ISSUES_EN[issue.code]}`;
+  const where = `${issue.code}${issue.side === undefined ? '' : ` (${issue.side})`}`;
+  // As a warning this one is about constellation lines only, and it comes with a count: say so.
+  if (issue.code === 'SPACING_TOO_SMALL' && issue.severity === 'warning' && issue.value !== undefined && issue.limit !== undefined) {
+    return `${where}: ${String(issue.value)} pair(s) of constellation lines run closer than ${String(issue.limit)} mm and may merge into one mark. Look at them in the preview and test on scrap`;
+  }
+  return `${where}: ${ISSUES_EN[issue.code]}`;
 }
 
 const FINISHES_EN: Readonly<Record<string, string>> = { polished: 'polished', 'gold-tone-coating': 'gold-tone coating', 'black-coating': 'black coating' };

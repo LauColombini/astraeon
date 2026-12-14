@@ -87,12 +87,27 @@ const VERSION: string = (JSON.parse(readFileSync(new URL('../package.json', impo
 export type MapRequest = Omit<RenderRequest, 'out' | 'force' | 'catalogFile' | 'offline'>;
 
 /** Renders one map to bytes. Throws `UsageError` when the request cannot be drawn. */
+/** The file, and a sentence for the person when the sky of that moment was not a night sky. */
+export interface RenderedMap {
+  readonly bytes: Uint8Array;
+  readonly lightNote: string | null;
+}
+
+const LIGHT_NOTES: Readonly<Record<string, string>> = {
+  day: 'Note: the Sun was above the horizon at that moment. The map shows the stars that were over that place, hidden by daylight.',
+  'civil-twilight': 'Note: it was twilight at that moment (the Sun just below the horizon). The map shows every star that was over that place; only the brightest were visible to the eye.',
+};
+
 export async function renderMap(request: MapRequest, stars: StarCatalog): Promise<Uint8Array> {
+  return (await renderMapWithNotes(request, stars)).bytes;
+}
+
+export async function renderMapWithNotes(request: MapRequest, stars: StarCatalog): Promise<RenderedMap> {
   const unsupported = [...new Set([...loadFontLibrary().unsupported(request.title.toLocaleUpperCase('es'), POSTER_STYLES[request.styleId].title.font), ...loadFontLibrary().unsupported([request.dedication, request.caption, request.second?.caption ?? '', request.placeName, request.second?.placeName ?? ''].join(' '), 'serif-400i')])];
   if (unsupported.length > 0) throw new UsageError(`The map typefaces cannot draw: ${unsupported.join(' ')}. Remove those characters from the title, the place, the dedication or the captions.`);
 
   const skyData = loadSkyDataWith(stars);
-  const { scene } = buildPoster(
+  const { scene, sky } = buildPoster(
     {
       local: request.local,
       timeZone: request.timeZone,
@@ -113,13 +128,14 @@ export async function renderMap(request: MapRequest, stars: StarCatalog): Promis
     { skySource: (moment) => buildClientSky(moment, skyData) },
   );
 
-  if (request.format === 'svg') return Buffer.from(renderSvg(scene, { includeBleed: request.bleed }), 'utf8');
-  if (request.format === 'pdf') return await exportPdf(scene, { includeBleed: request.bleed, createdAt: new Date() });
+  const lightNote = LIGHT_NOTES[sky.sun.light] ?? null;
+  if (request.format === 'svg') return { bytes: Buffer.from(renderSvg(scene, { includeBleed: request.bleed }), 'utf8'), lightNote };
+  if (request.format === 'pdf') return { bytes: await exportPdf(scene, { includeBleed: request.bleed, createdAt: new Date() }), lightNote };
   const { width, height } = pixelSize(scene, request.dpi, request.bleed);
   if ((width * height) / 1_000_000 > MAX_PNG_MEGAPIXELS) {
     throw new UsageError(`A ${String(width)} × ${String(height)} px PNG is too large to rasterise here. Lower the dpi, choose a smaller size, or export PDF (vector, any size).`);
   }
-  return await exportPng(scene, { dpi: request.dpi, includeBleed: request.bleed });
+  return { bytes: await exportPng(scene, { dpi: request.dpi, includeBleed: request.bleed }), lightNote };
 }
 
 async function render(argv: readonly string[], io: CliIo): Promise<number> {
@@ -127,10 +143,11 @@ async function render(argv: readonly string[], io: CliIo): Promise<number> {
   const target = resolve(request.out);
   if (existsSync(target) && !request.force) throw new UsageError(`${target} already exists. Pass --force to overwrite it.`);
   const stars = await (io.catalog ?? defaultCatalog)({ ...(request.catalogFile !== undefined && { localFile: request.catalogFile }), allowDownload: !request.offline, onProgress: io.err });
-  const bytes = await renderMap(request, stars.catalog);
+  const { bytes, lightNote } = await renderMapWithNotes(request, stars.catalog);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, bytes);
   io.out(target);
+  if (lightNote !== null) io.err(lightNote);
   for (const moment of [request, request.second]) {
     const note = moment === undefined ? null : clockNote(moment);
     if (note !== null) io.err(note);
@@ -191,6 +208,7 @@ async function data(argv: readonly string[], io: CliIo): Promise<number> {
     return 0;
   }
   if (action === 'fetch') {
+    if (values.file !== undefined && !existsSync(values.file)) throw new UsageError(`${values.file} does not exist.`);
     const got = await (io.catalog ?? defaultCatalog)({ ...(values.file !== undefined && { localFile: values.file }), allowDownload: true, onProgress: io.err });
     io.out(`Star catalogue ready (${String(got.catalog.meta.count)} stars, ${got.source === 'cache' ? 'already cached' : got.source === 'download' ? 'downloaded' : 'imported from file'}) at ${got.path}`);
     io.err(STAR_CATALOG_CREDIT);

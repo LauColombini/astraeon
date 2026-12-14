@@ -59,6 +59,17 @@ function number(name: string, raw: string | undefined, min: number, max: number)
   return value;
 }
 
+/**
+ * A UTC offset is not a time zone: it does not know the daylight-saving rules of that year, so the
+ * same offset gives the wrong hour for half of the dates. Only IANA names are accepted.
+ */
+export function ianaZone(value: string, label: string): string {
+  if (/^(?:UTC|GMT|Etc\/GMT)?\s*[+-]\s*\d/i.test(value.trim()) || /^[+-]?\d/.test(value.trim())) {
+    throw new UsageError(`${label} must be an IANA time zone name such as Europe/Madrid or America/Argentina/Buenos_Aires, not a UTC offset ("${value}").`);
+  }
+  return value;
+}
+
 /** `--date`, `--time`, `--tz`, `--lat`, `--lon`, validated. */
 export function parseMoment(values: { readonly date?: string | undefined; readonly time?: string | undefined; readonly tz?: string | undefined; readonly lat?: string | undefined; readonly lon?: string | undefined }, suffix = ''): Moment {
   const date = values.date;
@@ -68,7 +79,7 @@ export function parseMoment(values: { readonly date?: string | undefined; readon
   if (values.tz === undefined || values.tz === '') throw new UsageError(`--tz${suffix} is required: the IANA time zone of the place, e.g. America/Argentina/Buenos_Aires.`);
   return {
     local: `${date}T${values.time ?? '00:00'}`,
-    timeZone: values.tz,
+    timeZone: ianaZone(values.tz, `--tz${suffix}`),
     latitude: number(`lat${suffix}`, values.lat, -90, 90),
     longitude: number(`lon${suffix}`, values.lon, -180, 180),
     showTime: values.time !== undefined,
@@ -154,7 +165,7 @@ export function parseRenderArgs(argv: readonly string[]): RenderRequest {
     ['--caption', values.caption, CAPTION_MAX],
     ['--caption2', values.caption2, CAPTION_MAX],
   ] as const) {
-    if (Array.from(value ?? '').length > max) throw new UsageError(`${flag} is limited to ${String(max)} characters so that no design cuts it.`);
+    if (Array.from(value ?? '').length > max) throw new UsageError(`${flag} is limited to ${String(max)} characters.`);
   }
   if (values.dpi !== undefined && format !== 'png') throw new UsageError('--dpi only applies to PNG: PDF and SVG are vector files.');
   const secondGiven = [values.date2, values.time2, values.tz2, values.lat2, values.lon2, values.place2, values.caption2].some((v) => v !== undefined);

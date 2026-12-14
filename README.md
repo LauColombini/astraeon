@@ -73,10 +73,24 @@ The output format follows the file name: `.pdf` (vector, the one to print), `.pn
 After `npm install`, `npx astraeon` is the same command. `npx astraeon help` lists every option;
 `styles` and `sizes` list the designs and paper sizes. Nothing is overwritten unless you pass
 `--force`. Dates from 1900 to 2050 are supported, and titles and place names must be in Latin script.
+Keep them short (a title up to 60 characters, a place up to 80): a long text is shortened with "…"
+or can run off the page in some designs, so look at the result.
 
 The map is printed in English by default: the date, the cardinal points and the names of planets,
 Moon phases and constellations (the official Latin names). `--lang es` prints it in Spanish. Your own
 title, place and dedication are printed exactly as you write them, in either case.
+
+### Two skies on one map
+
+```bash
+node packages/cli/bin/astraeon.mjs render --style two-skies-overlap \
+  --date 2015-02-14 --time 22:00 --tz America/Argentina/Buenos_Aires --lat -34.6037 --lon -58.3816 --place "Buenos Aires" \
+  --date2 2021-11-20 --time2 18:00 --tz2 Europe/Madrid --lat2 40.4168 --lon2 -3.7038 --place2 "Madrid" \
+  --title "Two nights" --out two-nights.pdf
+```
+
+The second moment takes the same options with a `2`, and needs one of the four designs made for two
+skies: `two-skies-side`, `two-skies-stacked`, `two-skies-overlap` or `two-hearts`.
 
 ### Getting the inputs right
 
@@ -111,12 +125,12 @@ node packages/cli/bin/astraeon.mjs engrave \
   --date 2021-11-20 --time 18:00 --tz Europe/Madrid --lat 40.4168 --lon -3.7038 \
   --profile pendant-circle-25-steel-polished --level celestial \
   --back-initials "L & M" --back-date "20 · 11 · 2021" --back-place "Madrid" \
-  --out pendant-front.dxf --preview pendant.png
+  --reference --out pendant-front.dxf --preview pendant.png
 ```
 
 That writes the file for the front and, with `--preview`, a simulated picture of the piece (both
-sides) to look at before making anything. Run it again with `--side back --out pendant-back.dxf` for
-the file of the back.
+sides) to look at before making anything. For the file of the back, run it again with
+`--side back --out pendant-back.dxf` in place of the last line.
 
 The pieces are round (20, 25 or 30 mm) or heart-shaped (20 or 25 mm), in three steel finishes;
 `npx astraeon profiles` lists them. `--level` chooses how much sky is engraved: `minimal`,
@@ -127,9 +141,9 @@ The pieces are round (20, 25 or 30 mm) or heart-shaped (20 or 25 mm), in three s
 - The built-in pieces are nominal shapes, not measured parts. Measure your blank and test on scrap.
 - The preview is a computer simulation, not a photograph: real metal, real machines and real
   finishes will look different.
-- Without `--reference` the file holds only the stars and lines, with no outline of the piece. Add
-  `--reference` to get a `REFERENCE` layer (outline, safe area) to align the drawing on your blank,
-  and set that layer not to engrave.
+- `--reference` adds a `REFERENCE` layer with the outline of the piece and its safe area, to align
+  the drawing on your blank. Set that layer not to engrave. Without it the file holds only the
+  stars and lines.
 - The command prints warnings about the piece (for instance, lines closer together than
   recommended). They do not stop the file from being written: read them before engraving.
 
@@ -205,7 +219,7 @@ What it can and cannot do on your machine:
 | Star maps to PDF, PNG and SVG from the command line | Works; covered by tests |
 | Engraving files, SVG and DXF, with a simulated picture of the piece | Works; DXF checked with ezdxf (reads and audits clean). Not yet opened in LightBurn, Inkscape, LibreCAD or run on a real machine |
 | MCP server over stdio | Works with the official SDK client and inside Claude Code (one real session: a map and a refused path). Other agent applications untried |
-| Maps with two skies (`--date2`, `--tz2`, `--lat2`, `--lon2`) | Works from the command line and in the MCP server (`second_sky`) |
+| Maps with two skies (four designs) | Works from the command line and in the MCP server (`second_sky`) |
 | Maps in English or Spanish (`--lang`) | Works. Design names and summaries are listed in English only |
 | Desktop application, installers, npm packages | Do not exist yet |
 | Operating systems | Developed on macOS (Apple silicon). Every change is checked on Linux and Windows: install, tests, and a real map and engraving file. Nobody has used it day to day on Windows yet |

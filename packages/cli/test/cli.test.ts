@@ -142,10 +142,35 @@ describe('listings and data', () => {
     expect(cli.stdout).toContain('a4       210 × 297 mm');
     expect(await run(['data', 'status'], cli)).toBe(0);
     expect(cli.stdout.at(-1)).toMatch(/ready \(15544 stars\)/);
-    expect(await run(['data', 'fetch', '--file', '/tmp/hip_main.dat'], cli)).toBe(0);
-    expect(cli.requests.at(-1)).toEqual({ allowDownload: true, localFile: '/tmp/hip_main.dat' });
+    expect(await run(['data', 'fetch', '--file', import.meta.filename], cli)).toBe(0);
+    expect(await run(['data', 'fetch', '--file', join(workDir(), 'missing.dat')], io())).toBe(2);
+    expect(cli.requests.at(-1)).toEqual({ allowDownload: true, localFile: import.meta.filename });
     expect(await run([], cli)).toBe(0);
     expect(cli.stdout.at(-1)).toMatch(/Usage:/);
+  });
+});
+
+describe('time zones', () => {
+  it('refuses a UTC offset: it knows nothing about daylight saving', async () => {
+    const dir = workDir();
+    for (const tz of ['+01:00', 'UTC+1', 'GMT-3', '0100']) {
+      const cli = io();
+      expect(await run(['render', '--date', '2021-06-21', '--tz', tz, '--lat', '40.4', '--lon', '-3.7', '--out', join(dir, 'x.svg')], cli), tz).toBe(2);
+      expect(cli.stderr.join('\n')).toMatch(/IANA time zone name/);
+    }
+    expect(existsSync(join(dir, 'x.svg'))).toBe(false);
+  });
+});
+
+describe('notes about the light of the moment', () => {
+  it('says so when the Sun was up, and stays quiet at night', async () => {
+    const dir = workDir();
+    const noon = io();
+    expect(await run(['render', '--date', '2021-06-21', '--time', '12:00', '--tz', 'Europe/Madrid', '--lat', '40.4168', '--lon', '-3.7038', '--out', join(dir, 'noon.svg')], noon)).toBe(0);
+    expect(noon.stderr.join('\n')).toMatch(/the Sun was above the horizon/);
+    const night = io();
+    expect(await run(['render', '--date', '2021-06-21', '--time', '02:00', '--tz', 'Europe/Madrid', '--lat', '40.4168', '--lon', '-3.7038', '--out', join(dir, 'night.svg')], night)).toBe(0);
+    expect(night.stderr.join('\n')).not.toMatch(/Sun|twilight/);
   });
 });
 
