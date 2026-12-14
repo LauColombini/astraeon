@@ -71,6 +71,10 @@ After `npm install`, `npx astraeon` is the same command. `npx astraeon help` lis
 `styles` and `sizes` list the designs and paper sizes. Nothing is overwritten unless you pass
 `--force`. Dates from 1900 to 2050 are supported, and titles and place names must be in Latin script.
 
+The map is printed in English by default: the date, the cardinal points and the names of planets,
+Moon phases and constellations (the official Latin names). `--lang es` prints it in Spanish. Your own
+title, place and dedication are printed exactly as you write them, in either case.
+
 `ASTRAEON_DATA_DIR` changes where the star catalogue is kept (by default, your user cache folder).
 
 ## Engraving: files for laser machines
@@ -108,6 +112,21 @@ DXF in millimetres, with fills and lines on separate layers. `astraeon profiles`
 - The command prints warnings about the piece (for instance, lines closer together than
   recommended). They do not stop the file from being written: read them before engraving.
 
+### Where engraving can grow
+
+This part is young and built to be extended. The pieces are plain data
+(`packages/render-engine/src/jewelry/profiles.ts`): shape, size, margins and the smallest dot, line
+and text a finish allows. The sky, the checks and the writers of each format are separate steps, so
+each of these can be added without touching the others:
+
+- **Measured pieces.** Today every piece is a nominal shape. A profile measured on a real blank,
+  with its hole and its safe area, is the most useful contribution.
+- **More shapes and sizes**: tags, bars, rings, coins.
+- **More materials and finishes**, each with limits tested on a real machine.
+- **More formats**, if a machine needs one that DXF and SVG do not cover.
+
+Machine settings (power, speed, passes) will stay out: they depend on each machine and material.
+
 ## For AI agents
 
 `packages/mcp` is a local [Model Context Protocol](https://modelcontextprotocol.io) server (stdio).
@@ -136,21 +155,6 @@ What it can and cannot do on your machine:
 `skills/astraeon-star-map` is an Agent Skill that teaches an agent how to ask for the moment and
 the place and how to use the command line.
 
-### Where engraving can grow
-
-This part is young and built to be extended. The pieces are plain data
-(`packages/render-engine/src/jewelry/profiles.ts`): shape, size, margins and the smallest dot, line
-and text a finish allows. The sky, the checks and the writers of each format are separate steps, so
-each of these can be added without touching the others:
-
-- **Measured pieces.** Today every piece is a nominal shape. A profile measured on a real blank,
-  with its hole and its safe area, is the most useful contribution.
-- **More shapes and sizes**: tags, bars, rings, coins.
-- **More materials and finishes**, each with limits tested on a real machine.
-- **More formats**, if a machine needs one that DXF and SVG do not cover.
-
-Machine settings (power, speed, passes) will stay out: they depend on each machine and material.
-
 ## What works today
 
 | | Status |
@@ -174,10 +178,6 @@ Machine settings (power, speed, passes) will stay out: they depend on each machi
 | `packages/mcp` | The local MCP server. |
 | `skills/` | Agent Skill. |
 | `tools/reference` | Python scripts that produce the validation fixtures with Skyfield and Astropy. |
-
-The map is printed in English by default: the date, the cardinal points and the names of planets,
-Moon phases and constellations (the official Latin names). `--lang es` prints it in Spanish. Your own
-title, place and dedication are printed exactly as you write them, in either case.
 
 ## The star catalogue is not included
 

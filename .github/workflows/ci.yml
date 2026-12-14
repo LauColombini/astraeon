@@ -15,8 +15,15 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      # One folder on every system, so the cache step below finds the catalogue.
+      ASTRAEON_DATA_DIR: ${{ github.workspace }}/.astraeon-data
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +37,11 @@ jobs:
       # official source, verified against a pinned SHA-256, and cached between runs.
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/astraeon
+          path: .astraeon-data
           key: star-catalogue-hipparcos-v1
+          enableCrossOsArchive: true
       - run: npm run data
       - run: npm run check
+      # The command itself, as a person would run it.
+      - run: node packages/cli/bin/astraeon.mjs render --date 2000-01-01 --time 00:00 --tz Europe/London --lat 51.4779 --lon -0.0015 --place Greenwich --title "First night" --out first-night.pdf
+      - run: node packages/cli/bin/astraeon.mjs engrave --date 2000-01-01 --tz Europe/London --lat 51.4779 --lon -0.0015 --out pendant.dxf --preview pendant.png

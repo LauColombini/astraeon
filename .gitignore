@@ -19,3 +19,4 @@ __pycache__/
 /*.png
 /*.svg
 /*.dxf
+/.astraeon-data/
