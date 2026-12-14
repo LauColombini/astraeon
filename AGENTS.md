@@ -48,6 +48,7 @@ The longer version of this is `skills/astraeon-star-map/SKILL.md`. If the MCP se
 
 ```bash
 npm run check        # type-check and all tests; must pass before you finish
+npm run build:packages   # only if you touched packaging: builds the npm tarballs, publishes nothing
 ```
 
 | Package | What it is | Rule |

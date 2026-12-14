@@ -45,3 +45,5 @@ jobs:
       # The command itself, as a person would run it.
       - run: node packages/cli/bin/astraeon.mjs render --date 2000-01-01 --time 00:00 --tz Europe/London --lat 51.4779 --lon -0.0015 --place Greenwich --title "First night" --out first-night.pdf
       - run: node packages/cli/bin/astraeon.mjs engrave --date 2000-01-01 --tz Europe/London --lat 51.4779 --lon -0.0015 --out pendant.dxf --preview pendant.png
+      # The packages as they would be published: built to plain JavaScript and packed, not published.
+      - run: npm run build:packages

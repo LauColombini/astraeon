@@ -221,7 +221,8 @@ What it can and cannot do on your machine:
 | MCP server over stdio | Works with the official SDK client and inside Claude Code (one real session: a map and a refused path). Other agent applications untried |
 | Maps with two skies (four designs) | Works from the command line and in the MCP server (`second_sky`) |
 | Maps in English or Spanish (`--lang`) | Works. Design names and summaries are listed in English only |
-| Desktop application, installers, npm packages | Do not exist yet |
+| npm packages | Not published yet. `npm run build:packages` builds them as plain JavaScript (no TypeScript loader) into `var/npm/tarballs`; installed from there, the command line and the MCP server work |
+| Desktop application, installers | Do not exist yet |
 | Operating systems | Developed on macOS (Apple silicon). Every change is checked on Linux and Windows: install, tests, and a real map and engraving file. Nobody has used it day to day on Windows yet |
 
 ## What is here
