@@ -1,0 +1,21 @@
+{
+  "name": "@astraeon/cli",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "Astraeon on the command line: render a star map of any date and place to PDF, PNG or SVG.",
+  "type": "module",
+  "bin": { "astraeon": "./bin/astraeon.mjs" },
+  "exports": {
+    ".": { "types": "./src/index.ts", "default": "./src/index.ts" }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "node --import tsx/esm src/main.ts"
+  },
+  "dependencies": {
+    "@astraeon/astro-engine": "*",
+    "@astraeon/poster-export": "*",
+    "@astraeon/render-engine": "*"
+  }
+}

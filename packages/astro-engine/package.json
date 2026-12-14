@@ -1,0 +1,33 @@
+{
+  "name": "@astraeon/astro-engine",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "Motor astronómico de Astraeon: tiempo civil, posiciones aparentes, visibilidad y proyección. TypeScript puro, sin dependencias de framework.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./time": {
+      "types": "./src/time.ts",
+      "default": "./src/time.ts"
+    },
+    "./data/*.json": "./data/*.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:catalog": "tsx scripts/build-catalog.ts",
+    "build:sky-data": "tsx scripts/build-sky-data.ts"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "d3-geo": "^3.1.2"
+  }
+}

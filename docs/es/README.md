@@ -1,0 +1,63 @@
+# Astraeon
+
+**Creá tu propio cielo. Gratis y de código abierto.**
+
+Astraeon calcula el cielo tal como se vio desde cualquier lugar de la Tierra en cualquier momento y
+lo convierte en un mapa estelar listo para imprimir: PDF vectorial, PNG de alta resolución o SVG.
+
+> Versión preliminar. Las interfaces pueden cambiar, todavía no hay paquetes publicados y las
+> herramientas corren desde el código fuente. El [README en inglés](../../README.md) es la
+> referencia; esta página resume lo esencial.
+
+## Empezar
+
+Hace falta Node.js 22.12 o más nuevo.
+
+```bash
+npm install
+npm run data          # una sola vez: descarga el catálogo estelar (53 MB) y lo verifica
+node packages/cli/bin/astraeon.mjs render \
+  --date 1997-05-06 --time 22:00 --tz America/Argentina/Buenos_Aires \
+  --lat -34.6037 --lon -58.3816 --place "Buenos Aires, Argentina" \
+  --title "Nuestra noche" --out nuestra-noche.pdf
+```
+
+El formato sale del nombre del archivo: `.pdf` (vectorial, el que conviene imprimir), `.png` o
+`.svg`. `astraeon help` muestra todas las opciones; `astraeon styles` y `astraeon sizes` listan los
+diseños y los tamaños. Si no sabés la hora, no pongas `--time`: el mapa no la imprime.
+
+## Archivos para fabricar
+
+`astraeon engrave` compone el mismo cielo para una pieza chica (redonda o corazón, de 20 a 30 mm)
+y escribe SVG o DXF en milímetros. `astraeon profiles` lista las piezas.
+
+- Los archivos describen **solo geometría**. La potencia, la velocidad y las pasadas dependen de tu
+  máquina y de tu material, y no se incluyen a propósito.
+- Las piezas incluidas son formas nominales, no piezas medidas: medí la tuya y probá antes en un
+  descarte.
+- La capa `REFERENCE` es para revisar: no se graba.
+
+## Para agentes de IA
+
+`packages/mcp` es un servidor MCP local (stdio) con cuatro herramientas. Escribe únicamente dentro
+de la carpeta que le indiques con `--output-dir`, no pisa archivos, valida las entradas con esquemas
+cerrados y no usa la red salvo para la descarga única del catálogo (`--offline` la desactiva). La
+configuración está en el README en inglés. `skills/astraeon-star-map` es una skill para agentes.
+
+## El catálogo estelar no viene incluido
+
+Astraeon usa el Catálogo Hipparcos (ESA, 1997), que la ESA distribuye con licencia CC BY-NC 3.0 IGO
+(no comercial). Por eso no forma parte de este repositorio: las herramientas lo descargan una vez de
+su fuente oficial, verifican su SHA-256 y guardan una copia compacta en tu equipo. Si usás
+comercialmente lo que generes, cumplir esa licencia es responsabilidad tuya. Crédito: ESA.
+
+## Precisión
+
+Las posiciones se validan contra Skyfield con las efemérides JPL DE421 en 48 lugares y momentos
+entre 1905 y 2049. Las tolerancias están en `packages/astro-engine/test/tolerances.ts` y los tests
+fallan si se superan.
+
+## Licencia
+
+Código: Apache-2.0. Los datos y las tipografías de terceros conservan sus licencias (ver `NOTICE`).
+El nombre y el logo de Astraeon no están cubiertos por la licencia del código.

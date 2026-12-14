@@ -1,0 +1,32 @@
+{
+  "name": "@astraeon/render-engine",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "Motor de render de Astraeon: compone la escena del póster a partir del modelo de cielo y la serializa a SVG. TypeScript puro (navegador y Node).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./catalog": {
+      "types": "./src/catalog.ts",
+      "default": "./src/catalog.ts"
+    },
+    "./package.json": "./package.json",
+    "./assets/*": "./assets/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:catalog": "tsx scripts/build-catalog.ts"
+  },
+  "dependencies": {
+    "@astraeon/astro-engine": "*",
+    "opentype.js": "1.3.4"
+  },
+  "devDependencies": {
+    "@types/opentype.js": "^1.3.8"
+  }
+}

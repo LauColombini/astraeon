@@ -1,0 +1,6 @@
+# Implementaciones científicas de referencia, independientes del motor TypeScript.
+skyfield==1.53
+pandas==2.2.3
+numpy==2.2.6
+astropy==7.0.1
+tzdata==2025.2

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+
+# The star catalogue is downloaded on first use and never committed (see NOTICE).
+packages/astro-engine/data/stars.json
+packages/astro-engine/fixtures/faint-reference-stars.json
+hip_main.dat*
+/var/
+/.venv-ref/
+__pycache__/

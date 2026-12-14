@@ -1,0 +1,36 @@
+# Verifies the repository from a clean clone. It does not publish or deploy anything and uses no secrets.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The star catalogue is not in the repository (see NOTICE). It is downloaded once from its
+      # official source, verified against a pinned SHA-256, and cached between runs.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/astraeon
+          key: star-catalogue-hipparcos-v1
+      - run: npm run data
+      - run: npm run check

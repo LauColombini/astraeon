@@ -1,0 +1,32 @@
+Astraeon
+Copyright 2026 The Astraeon authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The licence covers the source code. It does not cover the items below, which
+keep their own terms, and it does not grant any right to the Astraeon name or
+logo.
+
+Third-party data shipped in packages/astro-engine/data
+  Constellation lines and names, star names, Milky Way outline:
+  d3-celestial, Copyright (c) 2015 Olaf Frohn, BSD-3-Clause.
+  Full notice in packages/astro-engine/data/NOTICE.md.
+
+Third-party fonts shipped in packages/render-engine/assets/fonts
+  Cormorant Garamond, DM Mono, Hanken Grotesk: SIL Open Font License 1.1.
+  Licence texts next to the font files.
+
+Star catalogue: NOT shipped
+  Astraeon uses the Hipparcos Catalogue (ESA, 1997, The Hipparcos and Tycho
+  Catalogues, ESA SP-1200), which ESA distributes under CC BY-NC 3.0 IGO
+  (non-commercial). It is not part of this repository or of the published
+  packages. The tools download it from its official source to your machine
+  the first time it is needed. If you use Astraeon's output commercially,
+  complying with the catalogue's licence is your responsibility.
+  Credit: ESA.
+
+Sample images in docs/images
+  Rendered by Astraeon. The star positions come from the Hipparcos Catalogue
+  (credit: ESA; CC BY-NC 3.0 IGO). They are not covered by the Apache licence.
+
+Astronomical computations
+  astronomy-engine, Copyright (c) Don Cross, MIT licence.

@@ -1,0 +1,220 @@
+import { AstroInputError, buildClientSky, type StarCatalog } from '@astraeon/astro-engine';
+import { STAR_CATALOG_CREDIT, StarCatalogError, buildPoster, defaultDataDirectory, ensureStarCatalog, exportPdf, exportPng, loadFontLibrary, loadSkyDataWith, pixelSize, type EnsuredStarCatalog } from '@astraeon/poster-export';
+import { POSTER_SIZES, POSTER_STYLES, renderSvg } from '@astraeon/render-engine';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import process from 'node:process';
+import { parseArgs } from 'node:util';
+import { UsageError, parseRenderArgs, type RenderRequest } from './args.ts';
+import { engrave, listProfiles, parseEngraveArgs } from './engrave.ts';
+
+export interface CliIo {
+  readonly out: (line: string) => void;
+  readonly err: (line: string) => void;
+  /** Injected in tests so nothing touches the network or the user's cache. */
+  readonly catalog?: (options: { readonly localFile?: string; readonly allowDownload: boolean; readonly onProgress: (message: string) => void }) => Promise<EnsuredStarCatalog>;
+}
+
+const HELP = `Astraeon — the sky of any date and place, as a print-ready star map.
+
+Usage:
+  astraeon render --date YYYY-MM-DD --tz <IANA zone> --lat <deg> --lon <deg> --out <file> [options]
+  astraeon engrave --date … --tz … --lat … --lon … --out <file.svg|file.dxf> [options]
+  astraeon styles            List the available designs
+  astraeon sizes             List the available paper sizes
+  astraeon profiles          List the pieces that can be engraved
+  astraeon data status       Show where the star catalogue is cached
+  astraeon data fetch        Download (or import with --file) the star catalogue
+
+Render options:
+  --time HH:mm               Local time at the place (omit it and the map does not print a time)
+  --place <text>             Place name printed on the map
+  --title <text>             Title        --dedication <text>   Dedication line
+  --style <id>               Design (default: celestial-noir)
+  --date2 --time2 --tz2 --lat2 --lon2 --place2
+                             The second moment, for the two-sky designs
+  --caption, --caption2 <text>  Line under each sky (two-sky designs)
+  --size <id>                Paper size (default: a3)
+  --format pdf|png|svg       Default: taken from the --out extension
+  --dpi <72-600>             PNG resolution (default: 300)
+  --bleed                    Add a 3 mm print bleed on every side
+  --force                    Overwrite --out if it exists
+  --catalog-file <path>      Use a hip_main.dat you already downloaded
+  --offline                  Never download: fail if the catalogue is not cached
+
+Engrave options (fabrication files for laser, CNC or plotter; geometry only):
+  --profile <id>             Piece (default: pendant-circle-25-steel-polished)
+  --level <id>               minimal, constellation (default), celestial or atlas
+  --side front|back          front is the sky; back is text
+  --back-initials, --back-name, --back-date, --back-place <text>
+  --format svg|dxf           Default: taken from the --out extension
+  --reference                Add the outline and safe-area layer (inspection only)
+
+The star catalogue (Hipparcos, ESA 1997) is not shipped with Astraeon: it is
+downloaded once from its official source, verified, and cached on this machine.
+`;
+
+/** Largest PNG the command line will rasterise: beyond this, memory use is unreasonable. */
+const MAX_PNG_MEGAPIXELS = 120;
+
+/** The catalogue from the local cache, downloading it the first time unless told not to. */
+export const defaultCatalog: NonNullable<CliIo['catalog']> = (options) =>
+  ensureStarCatalog({
+    ...(options.localFile !== undefined && { localFile: options.localFile }),
+    allowDownload: options.allowDownload,
+    onProgress: (() => {
+      let lastTenth = -1;
+      return (event) => {
+        if (event.phase === 'download') {
+          if (lastTenth === -1) options.onProgress(`Downloading the star catalogue (one time) from ${new URL(event.url).host} …`);
+          const tenth = event.totalBytes === null ? 0 : Math.floor((event.receivedBytes / event.totalBytes) * 10);
+          if (tenth > lastTenth && lastTenth !== -1 && tenth < 10) options.onProgress(`  ${String(tenth * 10)} %`);
+          lastTenth = Math.max(lastTenth, tenth);
+        } else if (event.phase === 'verify') options.onProgress('Verifying its checksum …');
+        else if (event.phase === 'build') options.onProgress('Building the catalogue …');
+      };
+    })(),
+  });
+
+/** What a map needs, without where it is written. */
+export type MapRequest = Omit<RenderRequest, 'out' | 'force' | 'catalogFile' | 'offline'>;
+
+/** Renders one map to bytes. Throws `UsageError` when the request cannot be drawn. */
+export async function renderMap(request: MapRequest, stars: StarCatalog): Promise<Uint8Array> {
+  const unsupported = [...new Set([...loadFontLibrary().unsupported(request.title.toLocaleUpperCase('es'), POSTER_STYLES[request.styleId].title.font), ...loadFontLibrary().unsupported([request.dedication, request.caption, request.second?.caption ?? ''].join(' '), 'serif-400i')])];
+  if (unsupported.length > 0) throw new UsageError(`The map typefaces cannot draw: ${unsupported.join(' ')}. Remove those characters from the title, the dedication or the captions.`);
+
+  const skyData = loadSkyDataWith(stars);
+  const { scene } = buildPoster(
+    {
+      local: request.local,
+      timeZone: request.timeZone,
+      latitude: request.latitude,
+      longitude: request.longitude,
+      placeName: request.placeName,
+      title: request.title,
+      dedication: request.dedication,
+      styleId: request.styleId,
+      sizeId: request.sizeId,
+      showTime: request.showTime,
+      ...(request.second !== undefined && {
+        caption: request.caption,
+        extraSkies: [{ local: request.second.local, timeZone: request.second.timeZone, latitude: request.second.latitude, longitude: request.second.longitude, placeName: request.second.placeName, caption: request.second.caption, showTime: request.second.showTime }],
+      }),
+    },
+    { skySource: (moment) => buildClientSky(moment, skyData) },
+  );
+
+  if (request.format === 'svg') return Buffer.from(renderSvg(scene, { includeBleed: request.bleed }), 'utf8');
+  if (request.format === 'pdf') return await exportPdf(scene, { includeBleed: request.bleed, createdAt: new Date() });
+  const { width, height } = pixelSize(scene, request.dpi, request.bleed);
+  if ((width * height) / 1_000_000 > MAX_PNG_MEGAPIXELS) {
+    throw new UsageError(`A ${String(width)} × ${String(height)} px PNG is too large to rasterise here. Lower the dpi, choose a smaller size, or export PDF (vector, any size).`);
+  }
+  return await exportPng(scene, { dpi: request.dpi, includeBleed: request.bleed });
+}
+
+async function render(argv: readonly string[], io: CliIo): Promise<number> {
+  const request = parseRenderArgs(argv);
+  const target = resolve(request.out);
+  if (existsSync(target) && !request.force) throw new UsageError(`${target} already exists. Pass --force to overwrite it.`);
+  const stars = await (io.catalog ?? defaultCatalog)({ ...(request.catalogFile !== undefined && { localFile: request.catalogFile }), allowDownload: !request.offline, onProgress: io.err });
+  const bytes = await renderMap(request, stars.catalog);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, bytes);
+  io.out(target);
+  io.err(`Star data: ${STAR_CATALOG_CREDIT}`);
+  return 0;
+}
+
+async function engraveCommand(argv: readonly string[], io: CliIo): Promise<number> {
+  const request = parseEngraveArgs(argv);
+  const target = resolve(request.out);
+  if (existsSync(target) && !request.force) throw new UsageError(`${target} already exists. Pass --force to overwrite it.`);
+  const stars = await (io.catalog ?? defaultCatalog)({ ...(request.catalogFile !== undefined && { localFile: request.catalogFile }), allowDownload: !request.offline, onProgress: io.err });
+  const { file, notes } = engrave(request, stars.catalog);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, file);
+  io.out(target);
+  for (const note of notes) io.err(note);
+  io.err(`Star data: ${STAR_CATALOG_CREDIT}`);
+  return 0;
+}
+
+function styles(io: CliIo): number {
+  for (const style of Object.values(POSTER_STYLES)) {
+    io.out(`${style.id.padEnd(28)} ${style.name}${style.skyCount === 2 ? ' (two skies)' : ''} — ${style.summary}`);
+  }
+  return 0;
+}
+
+function sizes(io: CliIo): number {
+  for (const size of Object.values(POSTER_SIZES)) io.out(`${size.id.padEnd(8)} ${String(size.width)} × ${String(size.height)} mm`);
+  return 0;
+}
+
+async function data(argv: readonly string[], io: CliIo): Promise<number> {
+  const { values, positionals } = parseArgs({ args: [...argv], strict: true, allowPositionals: true, options: { file: { type: 'string' } } });
+  const action = positionals[0];
+  if (action === 'status') {
+    io.out(`Data folder: ${defaultDataDirectory()}`);
+    try {
+      const found = await (io.catalog ?? defaultCatalog)({ allowDownload: false, onProgress: () => undefined });
+      io.out(`Star catalogue: ready (${String(found.catalog.meta.count)} stars) at ${found.path}`);
+    } catch {
+      io.out('Star catalogue: not downloaded yet. Run "astraeon data fetch".');
+    }
+    return 0;
+  }
+  if (action === 'fetch') {
+    const got = await (io.catalog ?? defaultCatalog)({ ...(values.file !== undefined && { localFile: values.file }), allowDownload: true, onProgress: io.err });
+    io.out(`Star catalogue ready (${String(got.catalog.meta.count)} stars, ${got.source === 'cache' ? 'already cached' : got.source === 'download' ? 'downloaded' : 'imported from file'}) at ${got.path}`);
+    io.err(STAR_CATALOG_CREDIT);
+    return 0;
+  }
+  throw new UsageError('Use "astraeon data status" or "astraeon data fetch [--file hip_main.dat]".');
+}
+
+/** Runs a command. Exit codes: 0 ok, 1 failure, 2 wrong usage. */
+export async function run(argv: readonly string[], io: CliIo): Promise<number> {
+  const [command, ...rest] = argv;
+  try {
+    if (command === undefined || command === 'help' || command === '--help' || command === '-h') {
+      io.out(HELP);
+      return 0;
+    }
+    if (command === 'render') return await render(rest, io);
+    if (command === 'engrave') return await engraveCommand(rest, io);
+    if (command === 'profiles') {
+      listProfiles().forEach(io.out);
+      return 0;
+    }
+    if (command === 'styles') return styles(io);
+    if (command === 'sizes') return sizes(io);
+    if (command === 'data') return await data(rest, io);
+    throw new UsageError(`Unknown command "${command}". Run "astraeon help".`);
+  } catch (error) {
+    if (error instanceof UsageError) {
+      io.err(`astraeon: ${error.message}`);
+      return 2;
+    }
+    if (error instanceof AstroInputError || error instanceof StarCatalogError) {
+      io.err(`astraeon: ${error.message}`);
+      return 1;
+    }
+    if (error instanceof TypeError && 'code' in error && error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') {
+      io.err(`astraeon: ${error.message}`);
+      return 2;
+    }
+    throw error;
+  }
+}
+
+export function main(argv: readonly string[]): Promise<number> {
+  // `astraeon styles | head`: the reader closing the pipe is not an error.
+  process.stdout.on('error', (error: NodeJS.ErrnoException) => {
+    if (error.code === 'EPIPE') process.exit(0);
+    throw error;
+  });
+  return run(argv, { out: (line) => process.stdout.write(`${line}\n`), err: (line) => process.stderr.write(`${line}\n`) });
+}

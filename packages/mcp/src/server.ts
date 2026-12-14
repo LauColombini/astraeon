@@ -1,0 +1,218 @@
+import { AstroInputError, type StarCatalog } from '@astraeon/astro-engine';
+import { FORMATS, UsageError, defaultCatalog, engrave, renderMap } from '@astraeon/cli';
+import { STAR_CATALOG_CREDIT, StarCatalogError, defaultDataDirectory } from '@astraeon/poster-export';
+import { BACK_TEXT_LIMITS, DEFAULT_MANUFACTURING_PROFILES, POSTER_SIZES, POSTER_STYLES, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { z } from 'zod';
+import { RefusedError, safeStem, writeOutput } from './output.ts';
+
+export interface ServerOptions {
+  /** The only folder the server writes to. */
+  readonly outputDir: string;
+  /** Never download the star catalogue: fail if it is not cached. */
+  readonly offline: boolean;
+  /** Where progress lines go (never stdout: that is the protocol channel). */
+  readonly log: (line: string) => void;
+  /** Injected in tests so nothing touches the network or the user's cache. */
+  readonly catalog?: () => Promise<StarCatalog>;
+}
+
+const SINGLE_SKY_STYLES = Object.values(POSTER_STYLES).filter((style) => style.skyCount === 1);
+const isStyle = (id: string): id is StyleId => SINGLE_SKY_STYLES.some((style) => style.id === id);
+const isSize = (id: string): id is PosterSizeId => Object.hasOwn(POSTER_SIZES, id);
+
+const moment = {
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Calendar date at the place, YYYY-MM-DD.'),
+  time: z.string().regex(/^\d{2}:\d{2}$/).optional().describe('Local time at the place, HH:mm (24 h). Omit it if unknown: midnight is used and no time is printed.'),
+  time_zone: z.string().min(1).max(64).describe('IANA time zone of the place, e.g. "America/Argentina/Buenos_Aires". Never guess it from an offset.'),
+  latitude: z.number().min(-90).max(90).describe('Degrees, north positive.'),
+  longitude: z.number().min(-180).max(180).describe('Degrees, east positive.'),
+};
+const fileName = z.string().min(1).max(80).optional().describe('File name without folders. The server chooses the folder and the extension, and never overwrites.');
+
+const RenderInput = z.strictObject({
+  ...moment,
+  place: z.string().max(80).default('').describe('Place name printed on the map.'),
+  title: z.string().max(60).default(''),
+  dedication: z.string().max(160).default(''),
+  style: z.string().default('celestial-noir').describe('Design id from list_designs.'),
+  size: z.string().default('a3').describe('Paper size id from list_designs.'),
+  format: z.enum(FORMATS).default('pdf').describe('pdf (vector, best for print), png or svg.'),
+  dpi: z.number().int().min(72).max(600).default(300).describe('PNG only.'),
+  bleed: z.boolean().default(false).describe('Add a 3 mm print bleed on every side.'),
+  file_name: fileName,
+});
+
+const EngraveInput = z.strictObject({
+  ...moment,
+  piece: z.string().default('pendant-circle-25-steel-polished').describe('Piece id from list_designs.'),
+  level: z.enum(['minimal', 'constellation', 'celestial', 'atlas']).default('constellation').describe('How much of the sky is engraved. Each piece allows some levels only.'),
+  side: z.enum(['front', 'back']).default('front').describe('front is the sky; back is text.'),
+  back_initials: z.string().max(BACK_TEXT_LIMITS.initials).optional(),
+  back_name: z.string().max(BACK_TEXT_LIMITS.name).optional(),
+  back_date: z.string().max(BACK_TEXT_LIMITS.date).optional(),
+  back_place: z.string().max(BACK_TEXT_LIMITS.place).optional(),
+  format: z.enum(['svg', 'dxf']).default('svg'),
+  reference_layer: z.boolean().default(false).describe('Add the outline and safe-area layer, for inspection only.'),
+  file_name: fileName,
+});
+
+const text = (value: string): CallToolResult => ({ content: [{ type: 'text', text: value }] });
+
+/** The server, not yet connected to a transport. */
+export function createServer(options: ServerOptions): McpServer {
+  const server = new McpServer(
+    { name: 'astraeon', version: '2.0.0-alpha.0' },
+    {
+      instructions:
+        'Astraeon draws the real sky of a date and place as a star map, on this machine. Ask the person for the date, the place and (if they know it) the time; resolve the place to coordinates and an IANA time zone yourself and tell them what you used. Files are written only inside the server\'s output folder. Star positions are computed, never invented: do not describe what is in the sky beyond what the tools return.',
+    },
+  );
+
+  let cached: Promise<StarCatalog> | undefined;
+  const stars = (): Promise<StarCatalog> => {
+    cached ??= (options.catalog ?? (async () => (await defaultCatalog({ allowDownload: !options.offline, onProgress: options.log })).catalog))();
+    cached.catch(() => (cached = undefined));
+    return cached;
+  };
+
+  // One job at a time: rendering is CPU- and memory-heavy, and agents retry in parallel.
+  let tail: Promise<unknown> = Promise.resolve();
+  const queued = <T>(job: () => Promise<T>): Promise<T> => {
+    const next = tail.then(job, job);
+    tail = next.catch(() => undefined);
+    return next;
+  };
+
+  const guarded = async (job: () => Promise<CallToolResult>): Promise<CallToolResult> => {
+    try {
+      return await queued(job);
+    } catch (error) {
+      if (error instanceof UsageError || error instanceof RefusedError || error instanceof AstroInputError || error instanceof StarCatalogError) {
+        return { isError: true, content: [{ type: 'text', text: error.message }] };
+      }
+      options.log(error instanceof Error ? (error.stack ?? error.message) : String(error));
+      return { isError: true, content: [{ type: 'text', text: 'Astraeon failed unexpectedly. The details are in the server log.' }] };
+    }
+  };
+
+  server.registerTool(
+    'list_designs',
+    {
+      title: 'List designs, paper sizes and engravable pieces',
+      description: 'Returns the ids accepted by render_star_map (designs, paper sizes) and engrave_star_map (pieces and the detail levels each allows).',
+      inputSchema: z.strictObject({}),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    () =>
+      text(
+        JSON.stringify(
+          {
+            designs: SINGLE_SKY_STYLES.map((style) => ({ id: style.id, name: style.name, summary: style.summary })),
+            sizes: Object.values(POSTER_SIZES).map((size) => ({ id: size.id, width_mm: size.width, height_mm: size.height })),
+            pieces: DEFAULT_MANUFACTURING_PROFILES.map((p) => ({ id: p.id, shape: p.geometry.shape, size_mm: p.geometry.size, levels: p.detailLevels })),
+          },
+          null,
+          1,
+        ),
+      ),
+  );
+
+  server.registerTool(
+    'star_catalog_status',
+    {
+      title: 'Star catalogue status',
+      description: 'Says whether the star catalogue is already on this machine. It is not shipped with Astraeon: the first map downloads it once (about 53 MB) from its official source and verifies it.',
+      inputSchema: z.strictObject({}),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async () => {
+      try {
+        const found = await (options.catalog === undefined ? defaultCatalog({ allowDownload: false, onProgress: () => undefined }).then((c) => c.catalog) : options.catalog());
+        return text(`Ready: ${String(found.meta.count)} stars cached in ${defaultDataDirectory()}. ${STAR_CATALOG_CREDIT}`);
+      } catch {
+        return text(options.offline ? 'Not downloaded, and this server runs offline: run "astraeon data fetch" in a terminal first.' : 'Not downloaded yet. The first map will download it (about 53 MB, one time).');
+      }
+    },
+  );
+
+  server.registerTool(
+    'render_star_map',
+    {
+      title: 'Render a star map',
+      description: `Draws the sky of a date and place as a print-ready map and writes it to ${options.outputDir}. Returns the path of the file. The same inputs always give the same sky.`,
+      inputSchema: RenderInput,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    (input) =>
+      guarded(async () => {
+        const name = safeStem(input.file_name ?? `star-map-${input.date}`);
+        if (!isStyle(input.style)) throw new UsageError(`Unknown design "${input.style}". Call list_designs.`);
+        if (!isSize(input.size)) throw new UsageError(`Unknown size "${input.size}". Call list_designs.`);
+        const bytes = await renderMap(
+          {
+            local: `${input.date}T${input.time ?? '00:00'}`,
+            timeZone: input.time_zone,
+            latitude: input.latitude,
+            longitude: input.longitude,
+            showTime: input.time !== undefined,
+            placeName: input.place,
+            title: input.title,
+            dedication: input.dedication,
+            styleId: input.style,
+            sizeId: input.size,
+            format: input.format,
+            dpi: input.dpi,
+            bleed: input.bleed,
+            caption: '',
+            second: undefined,
+          },
+          await stars(),
+        );
+        const path = writeOutput(options.outputDir, name, input.format, bytes);
+        return text(`Wrote ${path} (${input.format.toUpperCase()}, ${String(bytes.byteLength)} bytes).\nStar data: ${STAR_CATALOG_CREDIT}`);
+      }),
+  );
+
+  server.registerTool(
+    'engrave_star_map',
+    {
+      title: 'Make a fabrication file of a star map',
+      description: `Composes the sky of a date and place for a small engraved piece and writes an SVG or DXF (millimetres, geometry only) to ${options.outputDir}. It never includes machine settings: power, speed and passes depend on the machine and the material, and must not be suggested without knowing both.`,
+      inputSchema: EngraveInput,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    (input) =>
+      guarded(async () => {
+        const name = safeStem(input.file_name ?? `engraving-${input.side}-${input.date}`);
+        const back = {
+          ...(input.back_initials !== undefined && { initials: input.back_initials }),
+          ...(input.back_name !== undefined && { name: input.back_name }),
+          ...(input.back_date !== undefined && { date: input.back_date }),
+          ...(input.back_place !== undefined && { place: input.back_place }),
+        };
+        if (input.side === 'back' && Object.keys(back).length === 0) throw new UsageError('The back side needs some text: back_initials, back_name, back_date or back_place.');
+        const { file, notes } = engrave(
+          {
+            local: `${input.date}T${input.time ?? '00:00'}`,
+            timeZone: input.time_zone,
+            latitude: input.latitude,
+            longitude: input.longitude,
+            showTime: input.time !== undefined,
+            profileId: input.piece,
+            level: input.level,
+            side: input.side,
+            back,
+            format: input.format,
+            reference: input.reference_layer,
+          },
+          await stars(),
+        );
+        const path = writeOutput(options.outputDir, name, input.format, file);
+        return text([`Wrote ${path}.`, ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'));
+      }),
+  );
+
+  return server;
+}

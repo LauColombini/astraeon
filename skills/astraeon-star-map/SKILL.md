@@ -1,0 +1,55 @@
+---
+name: astraeon-star-map
+description: Make a star map (the real sky of a date and place) as a print-ready PDF, PNG or SVG, or as an engraving file (SVG, DXF), with the Astraeon command line. Use when someone asks for a star map, a "night sky of the day we met / were born / got married" poster, or a sky to engrave on a pendant.
+---
+
+# Astraeon star map
+
+Astraeon computes where the stars, the Moon and the planets really were. Your job is to get the
+moment and the place right; the tool does the astronomy.
+
+## 1. Ask for what you need
+
+- **Date** (required) and **local time** (optional: if the person does not know it, leave it out;
+  the map then prints no time and uses midnight).
+- **Place**: a city or town is enough.
+- Optional: a title, a dedication, the design, the paper size.
+
+Resolve the place yourself to latitude, longitude and an **IANA time zone** (for example
+`America/Argentina/Buenos_Aires`), and tell the person which ones you used. Never pass a UTC offset
+as the time zone: historical dates need the zone's own rules.
+
+## 2. Run it
+
+From the Astraeon repository (Node.js 22.12+, after `npm install`):
+
+```bash
+node packages/cli/bin/astraeon.mjs render \
+  --date 1997-05-06 --time 22:00 --tz America/Argentina/Buenos_Aires \
+  --lat -34.6037 --lon -58.3816 --place "Buenos Aires, Argentina" \
+  --title "Our night" --style celestial-noir --size a3 --out our-night.pdf
+```
+
+- `astraeon styles`, `astraeon sizes` and `astraeon profiles` list the valid ids. Do not invent ids.
+- PDF is the format to print. PNG takes `--dpi` (72 to 600). `--bleed` adds 3 mm for a print shop.
+- The first run downloads the star catalogue once (about 53 MB). `astraeon data status` shows
+  whether it is there. If the machine is offline, say so instead of retrying.
+- An existing file is not overwritten: choose another name rather than adding `--force`, unless the
+  person asked to replace it.
+- Exit code 2 means the request was wrong (the message says what to fix); 1 means it failed.
+
+For an engraved piece use `engrave` with `--out file.svg` or `file.dxf`, `--level`
+(`minimal`, `constellation`, `celestial`, `atlas`) and, for the back, `--side back` with
+`--back-initials`, `--back-name`, `--back-date` or `--back-place`.
+
+If the Astraeon MCP server is connected, prefer its tools (`render_star_map`, `engrave_star_map`):
+they take the same information.
+
+## 3. Rules
+
+- Do not describe what is in the sky (constellations, planets, Moon phase) unless the tool told
+  you. Do not "correct" or decorate the sky: no option changes where the stars are.
+- Engraving files are geometry only. Do not suggest laser power, speed or passes unless the person
+  has told you the exact machine and material, and even then tell them to test on scrap first.
+- The star catalogue is ESA's Hipparcos Catalogue, licensed for non-commercial use. If the person
+  plans to sell the result, tell them that licence is theirs to check.
