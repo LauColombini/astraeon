@@ -1,11 +1,12 @@
 import { AstroInputError, buildClientSky, type StarCatalog } from '@astraeon/astro-engine';
 import { STAR_CATALOG_CREDIT, StarCatalogError, buildPoster, defaultDataDirectory, ensureStarCatalog, exportPdf, exportPng, loadFontLibrary, loadSkyDataWith, pixelSize, type EnsuredStarCatalog } from '@astraeon/poster-export';
 import { POSTER_SIZES, POSTER_STYLES, renderSvg } from '@astraeon/render-engine';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
-import { UsageError, describeAstroError, parseRenderArgs, type RenderRequest } from './args.ts';
+import { DESIGNS_EN } from './english.ts';
+import { UsageError, clockNote, describeAstroError, parseRenderArgs, type RenderRequest } from './args.ts';
 import { engrave, listProfiles, parseEngraveArgs } from './engrave.ts';
 
 export interface CliIo {
@@ -25,12 +26,14 @@ Usage:
   astraeon profiles          List the pieces that can be engraved
   astraeon data status       Show where the star catalogue is cached
   astraeon data fetch        Download (or import with --file) the star catalogue
+  astraeon version           Print the version
 
 Render options:
   --time HH:mm               Local time at the place (omit it and the map does not print a time)
   --place <text>             Place name printed on the map
   --title <text>             Title        --dedication <text>   Dedication line
   --style <id>               Design (default: celestial-noir)
+  --lang en|es               Language of the date, names and labels on the map (default: en)
   --date2 --time2 --tz2 --lat2 --lon2 --place2
                              The second moment, for the two-sky designs
   --caption, --caption2 <text>  Line under each sky (two-sky designs)
@@ -76,6 +79,8 @@ export const defaultCatalog: NonNullable<CliIo['catalog']> = (options) =>
     })(),
   });
 
+const VERSION: string = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
+
 /** What a map needs, without where it is written. */
 export type MapRequest = Omit<RenderRequest, 'out' | 'force' | 'catalogFile' | 'offline'>;
 
@@ -97,6 +102,7 @@ export async function renderMap(request: MapRequest, stars: StarCatalog): Promis
       styleId: request.styleId,
       sizeId: request.sizeId,
       showTime: request.showTime,
+      language: request.language,
       ...(request.second !== undefined && {
         caption: request.caption,
         extraSkies: [{ local: request.second.local, timeZone: request.second.timeZone, latitude: request.second.latitude, longitude: request.second.longitude, placeName: request.second.placeName, caption: request.second.caption, showTime: request.second.showTime }],
@@ -123,6 +129,10 @@ async function render(argv: readonly string[], io: CliIo): Promise<number> {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, bytes);
   io.out(target);
+  for (const moment of [request, request.second]) {
+    const note = moment === undefined ? null : clockNote(moment);
+    if (note !== null) io.err(note);
+  }
   io.err(`Star data: ${STAR_CATALOG_CREDIT}`);
   return 0;
 }
@@ -143,7 +153,7 @@ async function engraveCommand(argv: readonly string[], io: CliIo): Promise<numbe
 
 function styles(io: CliIo): number {
   for (const style of Object.values(POSTER_STYLES)) {
-    io.out(`${style.id.padEnd(28)} ${style.name}${style.skyCount === 2 ? ' (two skies)' : ''} — ${style.summary}`);
+    io.out(`${style.id.padEnd(28)} ${DESIGNS_EN[style.id].name}${style.skyCount === 2 ? ' (two skies)' : ''} — ${DESIGNS_EN[style.id].summary}`);
   }
   return 0;
 }
@@ -179,6 +189,10 @@ async function data(argv: readonly string[], io: CliIo): Promise<number> {
 export async function run(argv: readonly string[], io: CliIo): Promise<number> {
   const [command, ...rest] = argv;
   try {
+    if (command === 'version' || command === '--version' || command === '-v') {
+      io.out(VERSION);
+      return 0;
+    }
     if (command === undefined || command === 'help' || command === '--help' || command === '-h') {
       io.out(HELP);
       return 0;

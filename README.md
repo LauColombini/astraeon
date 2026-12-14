@@ -33,7 +33,8 @@ print-ready star map: vector PDF, high-resolution PNG or SVG.
 
 Twelve of the 38 designs, each with the real sky of a real night: New York as Armstrong stepped onto
 the Moon, Berlin the night the Wall fell, Buenos Aires the night of the third World Cup, and a few
-that only matter to two people. Every image was made with the commands below; nothing is retouched.
+that only matter to two people. Some are printed in English and some in Spanish (`--lang es`).
+Every image was made with the commands below; nothing is retouched.
 
 ## Why this exists
 
@@ -89,6 +90,8 @@ DXF in millimetres, with fills and lines on separate layers. `astraeon profiles`
   and your material, and are deliberately not included.
 - The built-in pieces are nominal shapes, not measured parts. Measure your blank and test on scrap.
 - The `REFERENCE` layer (outline, safe area) is for inspection: do not engrave it.
+- The command prints warnings about the piece (for instance, lines closer together than
+  recommended). They do not stop the file from being written: read them before engraving.
 
 ## For AI agents
 
@@ -124,8 +127,9 @@ the place and how to use the command line.
 |---|---|
 | Star maps to PDF, PNG and SVG from the command line | Works; covered by tests |
 | Engraving files, SVG and DXF | Works; DXF checked with ezdxf (reads and audits clean). Not yet opened in LightBurn, Inkscape, LibreCAD or run on a real machine |
-| MCP server over stdio | Works with the official SDK client (tests and a real stdio session). Not yet tried inside a specific agent application |
-| Maps with two skies (`--date2`, `--tz2`, `--lat2`, `--lon2`) | Works from the command line; not yet in the MCP server |
+| MCP server over stdio | Works with the official SDK client and inside Claude Code (one real session: a map and a refused path). Other agent applications untried |
+| Maps with two skies (`--date2`, `--tz2`, `--lat2`, `--lon2`) | Works from the command line and in the MCP server (`second_sky`) |
+| Maps in English or Spanish (`--lang`) | Works. Design names and summaries are listed in English only |
 | Desktop application, installers, npm packages | Do not exist yet |
 | Operating systems | Developed and tested on macOS (Apple silicon). CI runs on Linux. Windows untested |
 
@@ -141,10 +145,9 @@ the place and how to use the command line.
 | `skills/` | Agent Skill. |
 | `tools/reference` | Python scripts that produce the validation fixtures with Skyfield and Astropy. |
 
-**The maps are printed in Spanish for now.** The date, the cardinal points (west is "O"), the
-planet, Moon and constellation names and the captions of the technical designs come out in Spanish,
-and there is no language option yet. Your own title, place and dedication are printed as you write
-them. An English option is the next thing planned.
+The map is printed in English by default: the date, the cardinal points and the names of planets,
+Moon phases and constellations (the official Latin names). `--lang es` prints it in Spanish. Your own
+title, place and dedication are printed exactly as you write them, in either case.
 
 ## The star catalogue is not included
 

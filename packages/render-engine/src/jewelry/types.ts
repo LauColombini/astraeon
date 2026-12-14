@@ -288,6 +288,8 @@ export interface JewelryInput {
   readonly level: DetailLevel;
   readonly front: SkyFaceInput;
   readonly back?: SkyFaceInput | TextFaceInput;
+  /** Idioma del rótulo de inspección de la capa de referencia. Predeterminado: español. */
+  readonly language?: 'es' | 'en';
 }
 
 export type IssueSeverity = 'error' | 'warning';

@@ -1,3 +1,4 @@
+import { constellationName, type Lexicon } from '../lexicon.ts';
 import {
   horizontalToVector,
   projectToDisc,
@@ -30,6 +31,7 @@ export interface DiscInput {
   readonly shape?: SkyShape;
   readonly fonts: FontLibrary;
   readonly projection: ChartProjection;
+  readonly lex: Lexicon;
   /** Centro y radio del disco (horizonte), mm. */
   readonly cx: number;
   readonly cy: number;
@@ -320,6 +322,7 @@ export function composeDisc(input: DiscInput): DiscResult {
   const bodyLabels: SceneNode[] = [];
   if (elements.moon || elements.planets) {
     const bodies = composeBodies({
+      names: input.lex.bodies,
       moon: elements.moon,
       planets: elements.planets,
       sky,
@@ -349,7 +352,8 @@ export function composeDisc(input: DiscInput): DiscResult {
       .sort((a, b) => a.rank - b.rank || (b.label?.altitude ?? 0) - (a.label?.altitude ?? 0));
     for (const c of candidates) {
       if (c.label === null) continue;
-      const value = uppercase ? c.spanishName.toLocaleUpperCase('es') : c.spanishName;
+      const name = constellationName(input.lex, c);
+      const value = uppercase ? name.toLocaleUpperCase('es') : name;
       const width = fonts.measure(value, style.labels.font, size, style.labels.tracking);
       const anchor = project(c.label);
       const offsets: readonly (readonly [number, number])[] = [
@@ -500,7 +504,7 @@ export function composeDisc(input: DiscInput): DiscResult {
       [0, 'N'],
       [90, 'E'],
       [180, 'S'],
-      [270, 'O'],
+      [270, input.lex.west],
     ];
     for (const [az, letter] of marks) {
       const dir = azimuthDir(az);

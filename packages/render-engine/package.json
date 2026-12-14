@@ -1,6 +1,7 @@
 {
   "name": "@astraeon/render-engine",
   "version": "2.0.0-alpha.0",
+  "license": "Apache-2.0",
   "private": true,
   "description": "Motor de render de Astraeon: compone la escena del póster a partir del modelo de cielo y la serializa a SVG. TypeScript puro (navegador y Node).",
   "type": "module",

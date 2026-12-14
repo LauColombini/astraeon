@@ -1,4 +1,3 @@
-import { BODY_NAMES_ES, MOON_PHASE_NAMES_ES } from '../format.ts';
 import type { DiscPlacement, Line, LayoutKit } from './kit.ts';
 import { fitText } from './text.ts';
 
@@ -51,8 +50,9 @@ export function newbornLayout(k: LayoutKit): DiscPlacement[] {
 
   // ------------------------------------------------------------ datos del momento
   const moon = k.sky.moon;
-  const phase = MOON_PHASE_NAMES_ES[moon.phaseName];
-  const planets = k.sky.planets.filter((p) => p.aboveHorizon && NAKED_EYE.has(p.id)).map((p) => BODY_NAMES_ES[p.id]);
+  const phase = k.lex.moonPhases[moon.phaseName];
+  const L = k.lex.labels;
+  const planets = k.sky.planets.filter((p) => p.aboveHorizon && NAKED_EYE.has(p.id)).map((p) => k.lex.bodies[p.id]);
   const date = nb?.date ?? k.texts.dateLine;
   const time = nb?.time ?? '';
   const weight = nb?.weight ?? '';
@@ -69,9 +69,9 @@ export function newbornLayout(k: LayoutKit): DiscPlacement[] {
     const tableW = Math.min(width, 78 * u);
     const moonR = valueSize * 0.4;
     const rows: (readonly (readonly [string, string])[])[] = [
-      ([['FECHA', date], ['HORA', time], ['PESO', weight], ['MEDIDA', length]] as const).filter(([, v]) => v !== ''),
+      ([[L.date, date], [L.time, time], [L.weight, weight], [L.length, length]] as const).filter(([, v]) => v !== ''),
       // Con la Luna como corona (`ornament: 'moon'`) la fase ya está sobre el cielo: no se repite.
-      ([['LUGAR', k.texts.place], ['LUNA', c.ornament === 'moon' ? '' : phase], ['PLANETAS', planets.join(' · ')]] as const).filter(([, v]) => v !== ''),
+      ([[L.place, k.texts.place], [L.moon, c.ornament === 'moon' ? '' : phase], [L.planets, planets.join(' · ')]] as const).filter(([, v]) => v !== ''),
     ].filter((r) => r.length > 0);
     const coordSize = 0.98 * u;
     const coordH = coords === '' ? 0 : 2.4 * u + coordSize;
@@ -85,7 +85,7 @@ export function newbornLayout(k: LayoutKit): DiscPlacement[] {
           const y = top + r * (rowH + rowGap);
           // Columnas al ancho de su contenido, con el aire sobrante repartido parejo.
           const natural = cells.map(([label, value]) =>
-            Math.max(k.fonts.measure(label, 'sans-500', labelSize, 0.26), k.fonts.measure(value, 'serif-400', valueSize) + (label === 'LUNA' ? moonR * 2 + 0.9 * u : 0)) + 2.4 * u,
+            Math.max(k.fonts.measure(label, 'sans-500', labelSize, 0.26), k.fonts.measure(value, 'serif-400', valueSize) + (label === L.moon ? moonR * 2 + 0.9 * u : 0)) + 2.4 * u,
           );
           const sum = natural.reduce((a, b) => a + b, 0);
           const widths = sum >= tableW ? cells.map(() => tableW / cells.length) : natural.map((w) => w + (tableW - sum) / cells.length);
@@ -95,7 +95,7 @@ export function newbornLayout(k: LayoutKit): DiscPlacement[] {
             const cellX = starts[i] ?? x0;
             const cx = cellX + cellW / 2;
             k.draw({ text: label, font: 'sans-500', size: labelSize, color: style.inkSoft, tracking: 0.26 }, cx, y + labelSize * 0.78, 'center');
-            const glyph = label === 'LUNA' ? moonR * 2 + 0.9 * u : 0;
+            const glyph = label === L.moon ? moonR * 2 + 0.9 * u : 0;
             const maxW = cellW - 2.4 * u - glyph;
             let size = valueSize;
             while (size > valueSize * 0.6 && k.fonts.measure(value, 'serif-400', size) > maxW) size *= 0.95;

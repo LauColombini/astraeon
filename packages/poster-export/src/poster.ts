@@ -7,6 +7,7 @@ import {
   formatLongDate,
   formatTime,
   formatWeight,
+  type Language,
   type PaletteId,
   type PosterComposition,
   type PosterElements,
@@ -58,6 +59,8 @@ export interface PosterSpec {
   readonly showTime?: boolean;
   /** Frase del primer cielo (composiciones de dos cielos). */
   readonly caption?: string;
+  /** Idioma de la fecha, las coordenadas y los rótulos que el póster escribe solo. Predeterminado: español. */
+  readonly language?: Language;
   /** Cielos adicionales (los diseños de dos cielos piden uno). */
   readonly extraSkies?: readonly SkyMomentSpec[];
   /** Paleta por ocasión (solo recolorea; ADR 0024). */
@@ -76,9 +79,9 @@ export interface BuiltPoster extends PosterComposition {
   readonly skies: readonly SkyModel[];
 }
 
-const dateLineOf = (local: string, showTime: boolean | undefined): string => {
-  const date = formatLongDate(local);
-  return showTime === false ? date : `${date} · ${formatTime(local)}`;
+const dateLineOf = (local: string, showTime: boolean | undefined, language: Language | undefined): string => {
+  const date = formatLongDate(local, language);
+  return showTime === false ? date : `${date} · ${formatTime(local, language)}`;
 };
 
 /** Textos derivados de los datos del evento, con el mismo formato en preview y archivo final. */
@@ -87,28 +90,28 @@ export function posterTexts(spec: PosterSpec): PosterTexts {
     title: spec.title,
     dedication: spec.dedication,
     place: spec.placeName,
-    dateLine: dateLineOf(spec.local, spec.showTime),
-    coordinatesLine: formatCoordinates(spec.latitude, spec.longitude),
+    dateLine: dateLineOf(spec.local, spec.showTime, spec.language),
+    coordinatesLine: formatCoordinates(spec.latitude, spec.longitude, spec.language),
     ...(spec.caption !== undefined && { caption: spec.caption }),
     ...(POSTER_STYLES[spec.styleId].family === 'newborn' && {
       newborn: {
         name: spec.newborn?.name ?? '',
-        date: formatLongDate(spec.local),
-        time: spec.showTime === false ? '' : formatTime(spec.local),
-        weight: spec.newborn?.weightGrams === undefined ? '' : formatWeight(spec.newborn.weightGrams, spec.newborn.weightUnit ?? 'kg'),
-        length: spec.newborn?.lengthMm === undefined ? '' : formatLength(spec.newborn.lengthMm),
+        date: formatLongDate(spec.local, spec.language),
+        time: spec.showTime === false ? '' : formatTime(spec.local, spec.language),
+        weight: spec.newborn?.weightGrams === undefined ? '' : formatWeight(spec.newborn.weightGrams, spec.newborn.weightUnit ?? 'kg', spec.language),
+        length: spec.newborn?.lengthMm === undefined ? '' : formatLength(spec.newborn.lengthMm, spec.language),
       },
     }),
   };
 }
 
 /** Textos propios de un cielo adicional. */
-export function skyCaption(moment: SkyMomentSpec): SkyCaption {
+export function skyCaption(moment: SkyMomentSpec, language?: Language): SkyCaption {
   return {
     caption: moment.caption ?? '',
     place: moment.placeName,
-    dateLine: dateLineOf(moment.local, moment.showTime),
-    coordinatesLine: formatCoordinates(moment.latitude, moment.longitude),
+    dateLine: dateLineOf(moment.local, moment.showTime, language),
+    coordinatesLine: formatCoordinates(moment.latitude, moment.longitude, language),
   };
 }
 
@@ -144,13 +147,14 @@ function skyFor(moment: { readonly local: string; readonly timeZone: string; rea
 export function buildPoster(spec: PosterSpec, options: BuildPosterOptions = {}): BuiltPoster {
   const source = options.skySource ?? computeSky;
   const first = skyFor(spec, source);
-  const extra = (spec.extraSkies ?? []).map((m) => ({ ...skyFor(m, source), texts: skyCaption(m) }));
+  const extra = (spec.extraSkies ?? []).map((m) => ({ ...skyFor(m, source), texts: skyCaption(m, spec.language) }));
   const composition = composePoster(
     {
       sky: first.sky,
       styleId: spec.styleId,
       sizeId: spec.sizeId,
       texts: posterTexts(spec),
+      ...(spec.language !== undefined && { language: spec.language }),
       ...(spec.layers !== undefined && { layers: spec.layers }),
       ...(spec.elements !== undefined && { elements: spec.elements }),
       ...(extra.length > 0 && { extraSkies: extra.map((e) => ({ sky: e.sky, texts: e.texts })) }),

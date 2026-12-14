@@ -1,7 +1,7 @@
 import type { SkyModel } from '@astraeon/astro-engine';
 import { mix } from '../color.ts';
 import type { FontLibrary } from '../fonts.ts';
-import { BODY_NAMES_ES } from '../format.ts';
+import type { Lexicon } from '../lexicon.ts';
 import { n } from '../path.ts';
 import type { RadialGradient, SceneNode } from '../scene.ts';
 import type { BodiesSpec } from '../templates/types.ts';
@@ -163,6 +163,7 @@ function isDarkHex(hex: string): boolean {
 }
 
 export interface BodiesContext {
+  readonly names: Lexicon['bodies'];
   readonly sky: SkyModel;
   readonly spec: BodiesSpec;
   readonly fonts: FontLibrary;
@@ -276,7 +277,7 @@ export function composeBodies(ctx: BodiesContext): BodiesResult {
     symbols.push({ type: 'circle', cx: p.x, cy: p.y, r: Math.max(0.09, r), fill: spec.color });
     symbols.push({ type: 'circle', cx: p.x, cy: p.y, r: ring, stroke: spec.color, strokeWidth: hairline, strokeOpacity: typographic ? 0.7 : 0.9 });
     ctx.reserve({ x0: p.x - ring, y0: p.y - ring, x1: p.x + ring, y1: p.y + ring });
-    placeLabel(BODY_NAMES_ES[id], id, p, ring);
+    placeLabel(ctx.names[id], id, p, ring);
   }
 
   if (showPlanets && sky.sun.aboveHorizon) {
@@ -296,7 +297,7 @@ export function composeBodies(ctx: BodiesContext): BodiesResult {
     }
     const extent = spec.treatment === 'detailed' ? r * 1.85 : r;
     ctx.reserve({ x0: p.x - extent, y0: p.y - extent, x1: p.x + extent, y1: p.y + extent });
-    placeLabel(BODY_NAMES_ES.sun, null, p, extent);
+    placeLabel(ctx.names.sun, null, p, extent);
   }
 
   if (ctx.moon !== false && sky.moon.aboveHorizon) {
@@ -316,7 +317,7 @@ export function composeBodies(ctx: BodiesContext): BodiesResult {
     symbols.push(...glyph.nodes);
     gradients.push(...glyph.gradients);
     ctx.reserve({ x0: p.x - r, y0: p.y - r, x1: p.x + r, y1: p.y + r });
-    placeLabel(BODY_NAMES_ES.moon, null, p, r);
+    placeLabel(ctx.names.moon, null, p, r);
   }
 
   return { symbols, labels, gradients };

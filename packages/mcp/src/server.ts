@@ -1,5 +1,5 @@
 import { AstroInputError, type StarCatalog } from '@astraeon/astro-engine';
-import { FORMATS, UsageError, defaultCatalog, describeAstroError, engrave, renderMap } from '@astraeon/cli';
+import { DESIGNS_EN, FORMATS, UsageError, defaultCatalog, clockNote, describeAstroError, describePiece, engrave, renderMap } from '@astraeon/cli';
 import { STAR_CATALOG_CREDIT, StarCatalogError, defaultDataDirectory } from '@astraeon/poster-export';
 import { BACK_TEXT_LIMITS, DEFAULT_MANUFACTURING_PROFILES, POSTER_SIZES, POSTER_STYLES, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -18,8 +18,8 @@ export interface ServerOptions {
   readonly catalog?: () => Promise<StarCatalog>;
 }
 
-const SINGLE_SKY_STYLES = Object.values(POSTER_STYLES).filter((style) => style.skyCount === 1);
-const isStyle = (id: string): id is StyleId => SINGLE_SKY_STYLES.some((style) => style.id === id);
+const STYLES = Object.values(POSTER_STYLES);
+const isStyle = (id: string): id is StyleId => Object.hasOwn(POSTER_STYLES, id);
 const isSize = (id: string): id is PosterSizeId => Object.hasOwn(POSTER_SIZES, id);
 
 const moment = {
@@ -35,11 +35,17 @@ const RenderInput = z.strictObject({
   ...moment,
   place: z.string().max(80).default('').describe('Place name printed on the map.'),
   title: z.string().max(60).default('').describe('Main line printed on the map. Latin script only.'),
-  dedication: z.string().max(160).default(''),
-  style: z.string().default('celestial-noir').describe('Design id from list_designs.'),
+  dedication: z.string().max(160).default('').describe('Optional second line, smaller. Latin script only.'),
+  style: z.string().default('celestial-noir').describe('Design id from list_designs. Designs marked with skies: 2 need second_sky.'),
+  language: z.enum(['en', 'es']).default('en').describe('Language of the words the map prints on its own: date, cardinal points, planet, Moon and constellation names. Use the language of the person the map is for.'),
+  caption: z.string().max(60).default('').describe('Two-sky designs only: short line under the first sky, e.g. "Where we met".'),
+  second_sky: z
+    .strictObject({ ...moment, place: z.string().max(80).default('').describe('Place name printed under the second sky.'), caption: z.string().max(60).default('').describe('Short line under the second sky.') })
+    .optional()
+    .describe('The second moment and place. Required by the two-sky designs and refused by the others.'),
   size: z.string().default('a3').describe('Paper size id from list_designs.'),
   format: z.enum(FORMATS).default('pdf').describe('pdf (vector, best for print), png or svg.'),
-  dpi: z.number().int().min(72).max(600).default(300).describe('PNG only.'),
+  dpi: z.number().int().min(72).max(600).default(300).describe('PNG only; ignored for pdf and svg, which are vector.'),
   bleed: z.boolean().default(false).describe('Add a 3 mm print bleed on every side.'),
   file_name: fileName,
 });
@@ -110,9 +116,9 @@ export function createServer(options: ServerOptions): McpServer {
       text(
         JSON.stringify(
           {
-            designs: SINGLE_SKY_STYLES.map((style) => ({ id: style.id, name: style.name, summary: style.summary })),
+            designs: STYLES.map((style) => ({ id: style.id, name: DESIGNS_EN[style.id].name, summary: DESIGNS_EN[style.id].summary, skies: style.skyCount })),
             sizes: Object.values(POSTER_SIZES).map((size) => ({ id: size.id, width_mm: size.width, height_mm: size.height })),
-            pieces: DEFAULT_MANUFACTURING_PROFILES.map((p) => ({ id: p.id, shape: p.geometry.shape, size_mm: p.geometry.size, levels: p.detailLevels })),
+            pieces: DEFAULT_MANUFACTURING_PROFILES.map((p) => ({ id: p.id, name: describePiece(p), shape: p.geometry.shape, size_mm: p.geometry.size, levels: p.detailLevels })),
           },
           null,
           1,
@@ -144,13 +150,17 @@ export function createServer(options: ServerOptions): McpServer {
       title: 'Render a star map',
       description: `Draws the sky of a date and place as a print-ready map and writes it to ${options.outputDir}. Returns the path of the file. The same inputs always give the same sky.`,
       inputSchema: RenderInput,
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     (input) =>
       guarded(async () => {
         const name = safeStem(input.file_name ?? `star-map-${input.date}`);
         if (!isStyle(input.style)) throw new UsageError(`Unknown design "${input.style}". Call list_designs.`);
         if (!isSize(input.size)) throw new UsageError(`Unknown size "${input.size}". Call list_designs.`);
+        const twoSkies = POSTER_STYLES[input.style].skyCount === 2;
+        const other = input.second_sky;
+        if (twoSkies && other === undefined) throw new UsageError(`Design "${input.style}" draws two skies: add second_sky with its date, time_zone, latitude and longitude.`);
+        if (!twoSkies && (other !== undefined || input.caption !== '')) throw new UsageError(`Design "${input.style}" draws one sky. Choose a design with skies: 2 from list_designs, or remove second_sky and caption.`);
         const bytes = await renderMap(
           {
             local: `${input.date}T${input.time ?? '00:00'}`,
@@ -166,13 +176,20 @@ export function createServer(options: ServerOptions): McpServer {
             format: input.format,
             dpi: input.dpi,
             bleed: input.bleed,
-            caption: '',
-            second: undefined,
+            language: input.language,
+            caption: input.caption,
+            second:
+              other === undefined
+                ? undefined
+                : { local: `${other.date}T${other.time ?? '00:00'}`, timeZone: other.time_zone, latitude: other.latitude, longitude: other.longitude, showTime: other.time !== undefined, placeName: other.place, caption: other.caption },
           },
           await stars(),
         );
         const path = writeOutput(options.outputDir, name, input.format, bytes);
-        return text(`Wrote ${path} (${input.format.toUpperCase()}, ${String(bytes.byteLength)} bytes).\nStar data: ${STAR_CATALOG_CREDIT}`);
+        const notes = [{ local: `${input.date}T${input.time ?? '00:00'}`, timeZone: input.time_zone, showTime: input.time !== undefined }, ...(other === undefined ? [] : [{ local: `${other.date}T${other.time ?? '00:00'}`, timeZone: other.time_zone, showTime: other.time !== undefined }])]
+          .map(clockNote)
+          .filter((note) => note !== null);
+        return text([`Wrote ${path} (${input.format.toUpperCase()}, ${String(bytes.byteLength)} bytes).`, ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'));
       }),
   );
 
@@ -182,7 +199,7 @@ export function createServer(options: ServerOptions): McpServer {
       title: 'Make a fabrication file of a star map',
       description: `Composes the sky of a date and place for a small engraved piece and writes an SVG or DXF (millimetres, geometry only) to ${options.outputDir}. It never includes machine settings: power, speed and passes depend on the machine and the material, and must not be suggested without knowing both.`,
       inputSchema: EngraveInput,
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     (input) =>
       guarded(async () => {

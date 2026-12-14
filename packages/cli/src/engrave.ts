@@ -1,3 +1,4 @@
+import { describeIssue, describePiece } from './english.ts';
 import { buildClientSky, fromClientSky, resolveCivilTime, type StarCatalog } from '@astraeon/astro-engine';
 import { loadFontLibrary, loadSkyDataWith } from '@astraeon/poster-export';
 import { DEFAULT_MANUFACTURING_PROFILES, composeJewelry, exportSheetDxf, exportSheetSvg, findManufacturingProfile, validateJewelry, type BackTextRole, type DetailLevel } from '@astraeon/render-engine';
@@ -91,6 +92,9 @@ export function parseEngraveArgs(argv: readonly string[]): EngraveRequest {
   };
 }
 
+/** Millimetres with at most two decimals. */
+const mm = (value: number): string => String(Math.round(value * 100) / 100);
+
 export interface EngraveResult {
   readonly file: string;
   /** Lines for the person: what the file is and is not. */
@@ -100,25 +104,25 @@ export interface EngraveResult {
 /** Composes the piece, validates it and returns the fabrication file. Throws `UsageError` if it cannot be made. */
 export function engrave(request: EngraveSpec, stars: StarCatalog): EngraveResult {
   const profile = findManufacturingProfile(request.profileId, undefined, DEFAULT_MANUFACTURING_PROFILES);
-  if (profile === undefined) throw new UsageError(`Unknown profile "${request.profileId}". Run "astraeon profiles" to list them.`);
+  if (profile === undefined) throw new UsageError(`Unknown piece "${request.profileId}". List them with "astraeon profiles" (list_designs in the MCP server).`);
   const sky = fromClientSky(buildClientSky({ utcMs: resolveCivilTime(request.local, request.timeZone).utcMs, latitude: request.latitude, longitude: request.longitude }, loadSkyDataWith(stars)));
   const design = composeJewelry(
-    { profile, level: request.level, front: { kind: 'sky', sky }, ...(Object.keys(request.back).length > 0 && { back: { kind: 'text' as const, texts: request.back } }) },
+    { profile, level: request.level, language: 'en', front: { kind: 'sky', sky }, ...(Object.keys(request.back).length > 0 && { back: { kind: 'text' as const, texts: request.back } }) },
     loadFontLibrary(),
   );
   const validation = validateJewelry(design);
   if (!validation.ok) {
-    throw new UsageError(`This design cannot be engraved on "${profile.id}":\n${validation.errors.map((e) => `  - ${e.code}${e.side === undefined ? '' : ` (${e.side})`}: ${e.message}`).join('\n')}`);
+    throw new UsageError(`This design cannot be engraved on "${profile.id}":\n${validation.errors.map((e) => `  - ${describeIssue(e)}`).join('\n')}`);
   }
   const face = request.side === 'front' ? design.front : design.back;
   if (face === null) throw new UsageError('This design has no back side.');
   const file = request.format === 'dxf' ? exportSheetDxf(face.sheet, { includeReference: request.reference }) : exportSheetSvg(face.sheet, { side: request.side, includeReference: request.reference });
   const notes = [
-    `Piece: ${profile.name} (${String(face.sheet.width)} × ${String(face.sheet.height)} mm). Units are millimetres; the top of the piece is up and nothing is mirrored.`,
+    `Piece: ${describePiece(profile)} (${mm(face.sheet.width)} × ${mm(face.sheet.height)} mm). Units are millimetres; the top of the piece is up and nothing is mirrored.`,
     ...(validation.certified ? [] : ['This profile is a nominal shape, not a measured part: measure your blank, adjust if needed and test on scrap material first.']),
     'The file describes geometry only. Power, speed and passes depend on your machine and material and are not included.',
     ...(request.reference ? ['The REFERENCE layer (outline, safe area, alignment) is for inspection: do not engrave it.'] : []),
-    ...validation.warnings.slice(0, 5).map((w) => `Warning ${w.code}: ${w.message}`),
+    ...validation.warnings.slice(0, 5).map((w) => `Warning ${describeIssue(w)}.`),
   ];
   return { file, notes };
 }

@@ -1,4 +1,5 @@
-import { formatSiderealTime, MOON_PHASE_NAMES_ES } from '../format.ts';
+import { formatSiderealTime } from '../format.ts';
+import { projectionLine } from '../lexicon.ts';
 import { n } from '../path.ts';
 import type { LayoutKind } from '../templates/types.ts';
 import { heart, pairHearts, pairOverlap, pairSide, pairStacked } from './compositions.ts';
@@ -84,11 +85,10 @@ const technical: LayoutFn = (k) => {
   const title = k.titleLines(5.6 * u * style.title.scale, W * 0.62, { leading: 0.3 });
   const headerHeight = Math.max(k.heightOf(title), title[0]?.size ?? 0);
   k.stack(title, margin, margin, 'left');
-  const projectionName = { stereographic: 'ESTEREOGRÁFICA', equidistant: 'EQUIDISTANTE', 'equal-area': 'EQUIVALENTE', orthographic: 'ORTOGRÁFICA' }[k.projection.kind];
   k.stack(
     [
-      { text: 'CARTA CELESTE', font: 'sans-500', size: 1.12 * u, color: style.ink, tracking: 0.26, gapBefore: 0 },
-      { text: `PROYECCIÓN ${projectionName}`, font: 'mono-400', size: 1.02 * u, color: style.inkSoft, tracking: 0.1, gapBefore: 0.75 * u },
+      { text: k.lex.labels.chart, font: 'sans-500', size: 1.12 * u, color: style.ink, tracking: 0.26, gapBefore: 0 },
+      { text: projectionLine(k.lex, k.projection.kind), font: 'mono-400', size: 1.02 * u, color: style.inkSoft, tracking: 0.1, gapBefore: 0.75 * u },
     ],
     W - margin,
     margin,
@@ -99,10 +99,10 @@ const technical: LayoutFn = (k) => {
 
   const cells = (
     [
-      ['LUGAR', k.texts.place],
-      ['FECHA Y HORA LOCAL', k.texts.dateLine],
-      ['COORDENADAS', k.texts.coordinatesLine],
-      ['TIEMPO SIDÉREO LOCAL', formatSiderealTime(k.sky.instant.localSiderealHours)],
+      [k.lex.labels.place, k.texts.place],
+      [k.lex.labels.dateTime, k.texts.dateLine],
+      [k.lex.labels.coordinates, k.texts.coordinatesLine],
+      [k.lex.labels.siderealTime, formatSiderealTime(k.sky.instant.localSiderealHours)],
     ] as const
   ).filter(([, value]) => value !== '');
   const footerRule = dataTable(k, cells, margin, H - margin);
@@ -279,8 +279,8 @@ const architectural: LayoutFn = (k) => {
 
   const moon = k.sky.moon;
   const cells: (readonly [string, string])[] = [
-    ['LUGAR', k.texts.place],
-    ['LUNA', MOON_PHASE_NAMES_ES[moon.phaseName]],
+    [k.lex.labels.place, k.texts.place],
+    [k.lex.labels.moon, k.lex.moonPhases[moon.phaseName]],
   ];
   const dedication = k.dedicationLines(1.55 * u * t.dedication.scale, W - 2 * margin, 2, { gap: 0.45 * u, opacity: 0.85 });
   const dedicationHeight = k.heightOf(dedication);
@@ -460,10 +460,10 @@ const announcement: LayoutFn = (k) => {
   // Ficha de 2 × 2: lugar, fecha, Luna (con su fase dibujada) y coordenadas.
   const moon = k.sky.moon;
   const cells: (readonly [string, string])[] = [
-    ['LUGAR', k.texts.place],
-    ['FECHA', k.texts.dateLine],
-    ['LUNA', MOON_PHASE_NAMES_ES[moon.phaseName]],
-    ['COORDENADAS', k.texts.coordinatesLine],
+    [k.lex.labels.place, k.texts.place],
+    [k.lex.labels.date, k.texts.dateLine],
+    [k.lex.labels.moon, k.lex.moonPhases[moon.phaseName]],
+    [k.lex.labels.coordinates, k.texts.coordinatesLine],
   ];
   const usable = W - 2 * margin;
   const colW = usable / 2;
@@ -482,7 +482,7 @@ const announcement: LayoutFn = (k) => {
     k.draw({ text: label, font: 'sans-500', size: labelSize, color: style.inkSoft, tracking: 0.26 }, x, top + labelSize * 0.78, 'left');
     let vx = x;
     const baseline = top + rowH - valueSize * 0.22;
-    if (label === 'LUNA') {
+    if (label === k.lex.labels.moon) {
       k.moonVignette(x + moonR, baseline - valueSize * 0.33, moonR, { label: false });
       vx += moonR * 2 + 1 * u;
     }

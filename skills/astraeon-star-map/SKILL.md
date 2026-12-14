@@ -38,8 +38,10 @@ node packages/cli/bin/astraeon.mjs render \
   person asked to replace it.
 - Exit code 2 means the request was wrong (the message says what to fix); 1 means it failed.
 - Dates from 1900 to 2050. Titles (up to 60 characters) and place names in Latin script only.
-- The map itself is printed in Spanish for now (date, cardinal points, planet and constellation
-  names); tell the person before they print it.
+- The map prints its own words (date, cardinal points, planet, Moon and constellation names) in
+  English by default; pass `--lang es` for Spanish. Use the language of the person the map is for.
+- If the command prints a note about the clock time (a time skipped or repeated by a daylight-saving
+  change), tell the person: they may want to check the time.
 
 For an engraved piece use `engrave` with `--out file.svg` or `file.dxf`, `--level`
 (`minimal`, `constellation`, `celestial`) and, for the back, `--side back` with

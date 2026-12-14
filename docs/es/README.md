@@ -9,6 +9,9 @@ lo convierte en un mapa estelar listo para imprimir: PDF vectorial, PNG de alta 
 > herramientas corren desde el código fuente. El [README en inglés](../../README.md) es la
 > referencia; esta página resume lo esencial.
 
+El mapa se imprime en inglés por defecto; con `--lang es` sale en español (fecha, puntos
+cardinales y nombres de planetas, fases de la Luna y constelaciones).
+
 ## Por qué existe
 
 Astraeon empezó hace dos años como un proyecto personal. Ganar plata con esto no es el objetivo.

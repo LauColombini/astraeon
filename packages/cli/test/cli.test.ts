@@ -54,6 +54,25 @@ describe('astraeon render', () => {
     expect(readFileSync(join(dir, 'nested', 'map.png')).subarray(1, 4).toString('latin1')).toBe('PNG');
   });
 
+  it('prints the map in English by default and in Spanish on request', async () => {
+    const dir = workDir();
+    const cli = io();
+    expect(await run([...BASE, '--out', join(dir, 'en.svg')], cli)).toBe(0);
+    expect(readFileSync(join(dir, 'en.svg'), 'utf8')).toMatch(/Sky chart over Buenos Aires, Argentina, 6 May 1997 · 22:00\./);
+    expect(await run([...BASE, '--lang', 'es', '--out', join(dir, 'es.svg')], cli)).toBe(0);
+    expect(readFileSync(join(dir, 'es.svg'), 'utf8')).toMatch(/Carta del cielo sobre Buenos Aires, Argentina, 6 de mayo de 1997 · 22:00 h\./);
+    expect(await run([...BASE, '--lang', 'fr', '--out', join(dir, 'fr.svg')], cli)).toBe(2);
+    // Same sky either way: only words change, so both files draw the same number of stars.
+    const stars = (file: string): string | undefined => /(\d+) (?:stars|estrellas)/.exec(readFileSync(join(dir, file), 'utf8'))?.[1];
+    expect(stars('en.svg')).toBe(stars('es.svg'));
+  });
+
+  it('says so when the clock time did not exist that day', async () => {
+    const cli = io();
+    expect(await run(['render', '--date', '2021-03-28', '--time', '02:30', '--tz', 'Europe/Madrid', '--lat', '40.4', '--lon', '-3.7', '--out', join(workDir(), 'gap.svg')], cli)).toBe(0);
+    expect(cli.stderr.join('\n')).toMatch(/02:30 did not exist that day/);
+  });
+
   it('does not overwrite a file unless asked to', async () => {
     const dir = workDir();
     const cli = io();
@@ -162,7 +181,7 @@ describe('astraeon engrave', () => {
       [['--profile', 'pendant-circle-20-steel-polished', '--level', 'atlas', '--out', join(dir, 'a.dxf')], /Unknown level/],
       [['--side', 'back', '--back-name', 'Un nombre larguísimo que seguramente no entra en la pieza', '--out', join(dir, 'b.dxf')], /TEXT_TOO_LONG/],
       [['--side', 'back', '--out', join(dir, 'c.dxf')], /needs some text/],
-      [['--profile', 'nope', '--out', join(dir, 'd.dxf')], /Unknown profile/],
+      [['--profile', 'nope', '--out', join(dir, 'd.dxf')], /Unknown piece/],
       [['--out', join(dir, 'e.pdf')], /Unknown format/],
       [['--level', 'huge', '--out', join(dir, 'f.dxf')], /Unknown level/],
     ];

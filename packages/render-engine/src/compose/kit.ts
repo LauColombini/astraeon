@@ -1,6 +1,6 @@
 import { projectToDisc, type ChartProjection, type SkyModel } from '@astraeon/astro-engine';
 import type { FontKey, FontLibrary } from '../fonts.ts';
-import { MOON_PHASE_NAMES_ES } from '../format.ts';
+import type { Lexicon } from '../lexicon.ts';
 import { linePath, n, type Affine } from '../path.ts';
 import type { RadialGradient, SceneNode } from '../scene.ts';
 import type { PosterStyle } from '../styles.ts';
@@ -81,6 +81,8 @@ export class LayoutKit {
   readonly projection: ChartProjection;
   /** Cuánto sobresale el limbo del disco (fracción de R). */
   readonly outer: number;
+  /** Palabras que el póster escribe por su cuenta, en el idioma pedido. */
+  readonly lex: Lexicon;
 
   // Sin "parameter properties": los paquetes se ejecutan también con el modo de Node que solo
   // quita tipos (worker de render de la API), que no las soporta (`erasableSyntaxOnly`).
@@ -94,6 +96,7 @@ export class LayoutKit {
     fonts: FontLibrary,
     projection: ChartProjection,
     outer: number,
+    lex: Lexicon,
   ) {
     this.W = W;
     this.H = H;
@@ -107,6 +110,7 @@ export class LayoutKit {
     this.fonts = fonts;
     this.projection = projection;
     this.outer = outer;
+    this.lex = lex;
     this.u = W / 100;
     this.lineScale = Math.min(1.5, Math.max(0.75, W / 400));
   }
@@ -331,7 +335,7 @@ export class LayoutKit {
     if (opts.label === false) return r;
     const size = this.u * 1.05;
     // Solo el nombre de la fase: el porcentaje iluminado no va en el póster (iteración 3).
-    const text = this.upper(MOON_PHASE_NAMES_ES[moon.phaseName]);
+    const text = this.upper(this.lex.moonPhases[moon.phaseName]);
     const baseline = cy + r + (opts.labelGap ?? this.u * 1.6) + size * 0.78;
     this.draw({ text, font: this.style.typography.date.font, size, color: this.style.inkSoft, tracking: 0.24 }, cx, baseline, 'center');
     return baseline + size * 0.22 - (cy - r);

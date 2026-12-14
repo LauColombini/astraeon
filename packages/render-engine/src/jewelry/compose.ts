@@ -64,7 +64,7 @@ export function checkManufacturingProfile(profile: ManufacturingProfile): Jewelr
 }
 
 /** Geometría de referencia de una cara: NO se graba. */
-function referenceFor(piece: PieceGeometry, side: JewelrySide, fonts: FontLibrary): ReferenceElement[] {
+function referenceFor(piece: PieceGeometry, side: JewelrySide, fonts: FontLibrary, english: boolean): ReferenceElement[] {
   const face = side === 'front' ? piece.front : piece.back;
   const out: ReferenceElement[] = [
     { role: 'outline', points: face.outline, closed: true },
@@ -86,19 +86,19 @@ function referenceFor(piece: PieceGeometry, side: JewelrySide, fonts: FontLibrar
   out.push({ role: 'orientation', points: [{ x: ax, y: 2.6 }, { x: ax, y: 0.5 }], closed: false });
   out.push({ role: 'orientation', points: [{ x: ax - 0.5, y: 1.1 }, { x: ax, y: 0.5 }, { x: ax + 0.5, y: 1.1 }], closed: false });
   // Rótulo de inspección en la esquina superior izquierda.
-  const label = side === 'front' ? 'FRENTE' : 'REVERSO';
+  const label = side === 'front' ? (english ? 'FRONT' : 'FRENTE') : english ? 'BACK' : 'REVERSO';
   const size = 0.7 / fonts.capHeight('sans-500');
   const run = fonts.layout(label, 'sans-500', size, 0.4, 1.1);
   out.push({ role: 'label', points: [], closed: true, d: run.d });
   return out;
 }
 
-function sheetFor(design: { profile: ManufacturingProfile; level: string }, piece: PieceGeometry, side: JewelrySide, engrave: readonly EngraveElement[], fonts: FontLibrary, content: string): FabricationSheet {
+function sheetFor(design: { profile: ManufacturingProfile; level: string; english: boolean }, piece: PieceGeometry, side: JewelrySide, engrave: readonly EngraveElement[], fonts: FontLibrary, content: string): FabricationSheet {
   return {
     width: piece.width,
     height: piece.height,
     engrave,
-    reference: referenceFor(piece, side, fonts),
+    reference: referenceFor(piece, side, fonts, design.english),
     meta: {
       renderer: JEWELRY_RENDERER_VERSION,
       profile: design.profile.id,
@@ -145,7 +145,7 @@ export function composeJewelry(input: JewelryInput, fonts: FontLibrary): Jewelry
   }
   if (!profile.faces.front) issues.push({ code: 'FACE_NOT_ALLOWED', severity: 'error', side: 'front', message: 'El perfil no admite grabado en el frente.' });
 
-  const base = { profile, level };
+  const base = { profile, level, english: input.language === 'en' };
   const frontSky = composeSkyFace(input.front, piece, 'front', profile, level, fonts);
   issues.push(...frontSky.issues);
   const front: JewelryFaceDesign = { side: 'front', sheet: sheetFor(base, piece, 'front', frontSky.engrave, fonts, 'sky'), report: frontSky.report };

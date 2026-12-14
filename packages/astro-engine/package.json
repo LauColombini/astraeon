@@ -1,6 +1,7 @@
 {
   "name": "@astraeon/astro-engine",
   "version": "2.0.0-alpha.0",
+  "license": "Apache-2.0",
   "private": true,
   "description": "Motor astronómico de Astraeon: tiempo civil, posiciones aparentes, visibilidad y proyección. TypeScript puro, sin dependencias de framework.",
   "type": "module",

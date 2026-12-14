@@ -67,6 +67,7 @@ export {
   formatTime,
   formatWeight,
 } from './format.ts';
+export { DEFAULT_LANGUAGE, LANGUAGES, lexiconFor, type Language, type Lexicon } from './lexicon.ts';
 export {
   MissingSkyError,
   TEXT_LIMITS,

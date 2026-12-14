@@ -56,6 +56,13 @@ describe('astraeon-mcp', () => {
     const designs = JSON.parse((await call(client, 'list_designs', {})).text) as { designs: { id: string }[]; sizes: { id: string }[]; pieces: unknown[] };
     expect(designs.designs.some((d) => d.id === 'celestial-noir')).toBe(true);
     expect(designs.pieces).toHaveLength(15);
+    // Two-sky designs are offered, and refused without their second moment.
+    expect(designs.designs.some((d) => d.id === 'two-hearts')).toBe(true);
+    const missing = await call(client, 'render_star_map', { ...MOMENT, style: 'two-hearts', format: 'svg' });
+    expect(missing.error).toBe(true);
+    expect(missing.text).toMatch(/second_sky/);
+    const two = await call(client, 'render_star_map', { ...MOMENT, style: 'two-hearts', format: 'svg', file_name: 'two', caption: 'Where we met', second_sky: { date: '2021-11-20', time_zone: 'Europe/Madrid', latitude: 40.4168, longitude: -3.7038, place: 'Madrid' } });
+    expect(two.error).toBe(false);
 
     const first = await call(client, 'render_star_map', { ...MOMENT, place: 'Buenos Aires, Argentina', title: 'Nuestra noche', size: 'a4', file_name: 'nuestra noche' });
     expect(first.error, first.text).toBe(false);
@@ -67,7 +74,7 @@ describe('astraeon-mcp', () => {
     expect(second.error, second.text).toBe(false);
     const again = await call(client, 'render_star_map', { ...MOMENT, size: 'a4', file_name: 'nuestra noche' });
     expect(again.text).toContain('nuestra noche-2.pdf');
-    expect(readdirSync(out).sort()).toEqual(['nuestra noche-2.pdf', 'nuestra noche.pdf', 'nuestra noche.svg']);
+    expect(readdirSync(out).sort()).toEqual(['nuestra noche-2.pdf', 'nuestra noche.pdf', 'nuestra noche.svg', 'two.svg']);
   });
 
   it('refuses names that leave the folder, unknown fields and impossible requests, writing nothing', async () => {

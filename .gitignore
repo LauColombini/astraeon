@@ -13,3 +13,9 @@ hip_main.dat*
 /var/
 /.venv-ref/
 __pycache__/
+
+# Maps and fabrication files you make while trying the commands.
+/*.pdf
+/*.png
+/*.svg
+/*.dxf

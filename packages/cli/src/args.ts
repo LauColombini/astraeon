@@ -1,5 +1,5 @@
-import { MAX_YEAR, MIN_YEAR, type AstroInputError } from '@astraeon/astro-engine';
-import { POSTER_SIZES, POSTER_STYLES, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
+import { MAX_YEAR, MIN_YEAR, resolveCivilTime, type AstroInputError } from '@astraeon/astro-engine';
+import { LANGUAGES, POSTER_SIZES, POSTER_STYLES, type Language, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
 import { parseArgs } from 'node:util';
 
 export class UsageError extends Error {
@@ -33,6 +33,8 @@ export interface RenderRequest extends Moment {
   /** Line under the first sky (two-sky designs only). */
   readonly caption: string;
   readonly second: SecondSky | undefined;
+  /** Language of the words the map prints on its own (date, cardinal points, names). */
+  readonly language: Language;
   readonly title: string;
   readonly dedication: string;
   readonly styleId: StyleId;
@@ -115,6 +117,7 @@ export function parseRenderArgs(argv: readonly string[]): RenderRequest {
         title: { type: 'string' },
         dedication: { type: 'string' },
         style: { type: 'string' },
+        lang: { type: 'string' },
         size: { type: 'string' },
         format: { type: 'string' },
         dpi: { type: 'string' },
@@ -139,6 +142,9 @@ export function parseRenderArgs(argv: readonly string[]): RenderRequest {
   const extension = /\.([a-z]+)$/i.exec(values.out)?.[1]?.toLowerCase();
   const format = values.format ?? extension ?? '';
   if (!isFormat(format)) throw new UsageError(`Unknown format "${format}". Use --format pdf, png or svg (or an --out ending in one of them).`);
+  const language = values.lang ?? 'en';
+  if (!isLanguage(language)) throw new UsageError(`Unknown language "${language}". Use --lang ${LANGUAGES.join(' or ')}.`);
+  if (extension !== undefined && isFormat(extension) && extension !== format) throw new UsageError(`--format ${format} does not match the extension of --out (.${extension}).`);
   if ((values.title ?? '').length > TITLE_MAX) throw new UsageError(`--title is limited to ${String(TITLE_MAX)} characters so that no design cuts it.`);
   if (values.dpi !== undefined && format !== 'png') throw new UsageError('--dpi only applies to PNG: PDF and SVG are vector files.');
   const secondGiven = [values.date2, values.time2, values.tz2, values.lat2, values.lon2, values.place2, values.caption2].some((v) => v !== undefined);
@@ -154,6 +160,7 @@ export function parseRenderArgs(argv: readonly string[]): RenderRequest {
     placeName: values.place ?? '',
     caption: values.caption ?? '',
     second,
+    language,
     title: values.title ?? '',
     dedication: values.dedication ?? '',
     styleId: style,
@@ -168,6 +175,8 @@ export function parseRenderArgs(argv: readonly string[]): RenderRequest {
   };
 }
 
+const isLanguage = (value: string): value is Language => LANGUAGES.some((l) => l === value);
+
 /** Longest title the designs lay out without cutting it. */
 export const TITLE_MAX = 60;
 
@@ -177,4 +186,17 @@ export function describeAstroError(error: AstroInputError): string {
   if (error.code === 'INVALID_LOCAL_TIME') return 'That date or time does not exist. Use a real calendar date (YYYY-MM-DD) and a 24 h time (HH:mm).';
   if (error.code === 'DATE_OUT_OF_RANGE') return `The year must be between ${String(MIN_YEAR)} and ${String(MAX_YEAR)}.`;
   return 'The latitude must be between -90 and 90 and the longitude between -180 and 180.';
+}
+
+/**
+ * A sentence for the person when the clock time given is special at that place: skipped by a
+ * daylight-saving change, or lived twice. `null` for an ordinary time.
+ */
+export function clockNote(moment: { readonly local: string; readonly timeZone: string; readonly showTime: boolean }): string | null {
+  if (!moment.showTime) return null;
+  const { resolution } = resolveCivilTime(moment.local, moment.timeZone);
+  const time = moment.local.slice(11);
+  if (resolution === 'gap') return `Note: ${time} did not exist that day in ${moment.timeZone} (the clocks moved forward). The sky is drawn as if they had not, one hour later on the clock, and the map still prints ${time}.`;
+  if (resolution === 'ambiguous') return `Note: ${time} happened twice that day in ${moment.timeZone} (the clocks moved back). The first one is used.`;
+  return null;
 }

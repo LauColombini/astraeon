@@ -11,6 +11,7 @@ import { composeBackground, composeFrame } from './decor.ts';
 import { composeDisc, discOuterFactor, heartOutlineExtent } from './disc.ts';
 import { LayoutKit, type SkyCaption, type SkyView } from './kit.ts';
 import { LAYOUTS } from './layouts.ts';
+import { lexiconFor, type Language } from '../lexicon.ts';
 import { cleanText, sanitizeTexts, TEXT_LIMITS, type PosterTexts } from './text.ts';
 
 export { TEXT_LIMITS, fitText, wrapText, type NewbornTexts, type PosterTexts } from './text.ts';
@@ -29,6 +30,8 @@ export interface PosterInput {
   readonly sizeId: PosterSizeId;
   /** Textos comunes (título, dedicatoria) y los datos del cielo principal. */
   readonly texts: PosterTexts;
+  /** Idioma de los textos que el póster escribe solo (rótulos, astros, cardinales). Predeterminado: español. */
+  readonly language?: Language;
   /** Capas de la versión anterior; se traducen a elementos. Lo no indicado toma el valor del diseño. */
   readonly layers?: Partial<PosterLayers>;
   /** Elementos cartográficos; pisan a `layers`. Lo no indicado toma el valor del diseño. */
@@ -108,6 +111,7 @@ export function composePoster(input: PosterInput, fonts: FontLibrary): PosterCom
   const W = size.width;
   const H = size.height;
   const texts = sanitizeTexts(input.texts);
+  const lex = lexiconFor(input.language);
   const extra = input.extraSkies ?? [];
   if (extra.length + 1 < style.skyCount) throw new MissingSkyError(input.styleId, style.skyCount, extra.length + 1);
   const skies: SkyView[] = [
@@ -124,7 +128,7 @@ export function composePoster(input: PosterInput, fonts: FontLibrary): PosterCom
   ];
   const outer = style.geometry === 'heart' ? 1 + heartOutlineExtent(style, elements) : discOuterFactor(style, elements);
 
-  const kit = new LayoutKit(W, H, style, elements, texts, skies, fonts, projection, outer);
+  const kit = new LayoutKit(W, H, style, elements, texts, skies, fonts, projection, outer, lex);
   const placements = LAYOUTS[style.layout](kit);
 
   const discNodes: SceneNode[] = [];
@@ -146,6 +150,7 @@ export function composePoster(input: PosterInput, fonts: FontLibrary): PosterCom
       shape,
       fonts,
       projection,
+      lex,
       cx: placement.cx,
       cy: placement.cy,
       radius: placement.radius,
@@ -180,17 +185,18 @@ export function composePoster(input: PosterInput, fonts: FontLibrary): PosterCom
   const frame = style.frame === null ? [] : composeFrame(style.frame, W, H);
   const first = reports[0] ?? { starCount: 0, magnitudeLimit: magnitudeLimitForWidth(W), constellationLabels: [], disc: { cx: W / 2, cy: H / 2, radius: 0, extent: 0 } };
 
-  const title = texts.title !== '' ? texts.title : 'Mapa estelar';
-  const orientation = 'norte arriba y este a la izquierda, como se ve el cielo mirando hacia arriba.';
+  const title = texts.title !== '' ? texts.title : lex.untitled;
+  const en = lex.language === 'en';
+  const orientation = en ? 'north is up and east is to the left, as the sky looks when you face upwards.' : 'norte arriba y este a la izquierda, como se ve el cielo mirando hacia arriba.';
+  const counted = (report: { readonly starCount: number; readonly magnitudeLimit: number }): string =>
+    en ? `${report.starCount} stars down to magnitude ${report.magnitudeLimit.toFixed(1)}` : `${report.starCount} estrellas hasta magnitud ${report.magnitudeLimit.toFixed(1)}`;
+  const over = en ? 'over' : 'sobre';
   const describe = (view: SkyView, report: SkyReport): string =>
-    `${view.texts.place !== '' ? `sobre ${view.texts.place}` : 'sin lugar'}${view.texts.dateLine !== '' ? `, ${view.texts.dateLine}` : ''} (${report.starCount} estrellas hasta magnitud ${report.magnitudeLimit.toFixed(1)})`;
+    `${view.texts.place !== '' ? `${over} ${view.texts.place}` : en ? 'no place' : 'sin lugar'}${view.texts.dateLine !== '' ? `, ${view.texts.dateLine}` : ''} (${counted(report)})`;
   const description =
     skies.length === 1
-      ? [
-          `Carta del cielo${texts.place !== '' ? ` sobre ${texts.place}` : ''}${texts.dateLine !== '' ? `, ${texts.dateLine}` : ''}.`,
-          `${first.starCount} estrellas hasta magnitud ${first.magnitudeLimit.toFixed(1)}; ${orientation}`,
-        ].join(' ')
-      : `${skies.length} cartas del cielo: ${skies.map((v, i) => (reports[i] === undefined ? '' : describe(v, reports[i]))).join('; ')}. En cada una, ${orientation}`;
+      ? [`${en ? 'Sky chart' : 'Carta del cielo'}${texts.place !== '' ? ` ${over} ${texts.place}` : ''}${texts.dateLine !== '' ? `, ${texts.dateLine}` : ''}.`, `${counted(first)}; ${orientation}`].join(' ')
+      : `${skies.length} ${en ? 'sky charts' : 'cartas del cielo'}: ${skies.map((v, i) => (reports[i] === undefined ? '' : describe(v, reports[i]))).join('; ')}. ${en ? 'In each one' : 'En cada una'}, ${orientation}`;
 
   const nodes: SceneNode[] = [];
   const under = [...background.nodes, ...kit.under, ...behind];

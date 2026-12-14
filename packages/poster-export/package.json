@@ -1,20 +1,21 @@
 {
   "name": "@astraeon/poster-export",
   "version": "2.0.0-alpha.0",
+  "license": "Apache-2.0",
   "private": true,
   "description": "Exportación de pósters en Node: PDF vectorial, PNG de alta resolución y WebP, con verificación estructural de los archivos.",
   "type": "module",
   "exports": {
-    ".": { "types": "./src/index.ts", "default": "./src/index.ts" }
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "samples": "tsx scripts/render-samples.ts",
-    "benchmark": "tsx scripts/benchmark.ts",
-    "gallery": "tsx scripts/gallery.ts",
-    "jewelry-samples": "tsx scripts/jewelry-samples.ts",
-    "catalog-samples": "tsx scripts/catalog-samples.ts"
+    "benchmark": "tsx scripts/benchmark.ts"
   },
   "dependencies": {
     "@astraeon/astro-engine": "*",
