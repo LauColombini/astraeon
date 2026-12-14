@@ -13,7 +13,7 @@ import type { JewelryDesign, JewelryFinish, JewelrySide, PieceGeometry } from '.
  * grabado (`engravePathData`), sin transformarlos; la pieza se ubica con una traslación del grupo.
  * Pura (navegador y Node): el configurador la puede correr en un worker, como el preview de Art.
  *
- * La argolla y la cadena son decorativas y externas (ADR 0020): sin un perfil físico con
+ * La argolla y la cadena son decorativas y externas: sin un perfil físico con
  * perforación, se dibujan DETRÁS de la pieza, asomando por arriba del contorno, así que nunca tapan
  * ni desplazan el grabado. Con una perforación real (perfil físico), la argolla pasa por el agujero.
  */
@@ -28,7 +28,7 @@ interface MetalLook {
   readonly engraveOpacity: number;
 }
 
-/** Apariencia simulada por acabado. Ver docs/iteration-4/JEWELRY_RENDERING_ENGINE.md (preview). */
+/** Apariencia simulada por acabado. */
 export const FINISH_LOOKS: Readonly<Record<JewelryFinish, MetalLook>> = {
   // Acero pulido: el marcado por recocido se ve oscuro.
   polished: { light: '#f4f5f7', mid: '#c3c8cf', dark: '#868c95', edge: '#ffffff', engrave: '#2a2d33', engraveOpacity: 0.9 },

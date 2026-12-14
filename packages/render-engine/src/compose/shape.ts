@@ -3,7 +3,7 @@ import { n } from '../path.ts';
 /**
  * Geometría de cada cielo. La proyección no cambia nunca: el cielo se dibuja siempre como el disco
  * del horizonte (centro = cenit, radio R) y la geometría es solo una máscara vectorial sobre ese
- * disco (ADR 0017). Por eso toda forma vive DENTRO del círculo del horizonte: lo que muestra es
+ * disco. Por eso toda forma vive DENTRO del círculo del horizonte: lo que muestra es
  * cielo real sobre el horizonte, sin estirar ni mover ninguna estrella.
  */
 export type SkyShape = 'circle' | 'heart';

@@ -101,7 +101,7 @@ export function elementsToLayers(e: PosterElements): PosterLayers {
 }
 
 /**
- * Elementos efectivos: los del diseño, pisados por las capas heredadas (`layers`, pedidos y
+ * Elementos efectivos: los del diseño, pisados por las capas heredadas (`layers`, de
  * borradores anteriores) y después por `elements`.
  */
 export function resolveElements(style: PosterStyle, layers?: Partial<PosterLayers>, elements?: Partial<PosterElements>): PosterElements {

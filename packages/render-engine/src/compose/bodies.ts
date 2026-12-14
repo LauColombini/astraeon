@@ -8,7 +8,7 @@ import type { BodiesSpec } from '../templates/types.ts';
 
 /**
  * Sol, Luna y planetas. Las posiciones vienen del modelo de cielo; los tamaños son
- * simbólicos y se documentan como tales (docs/iteration-2/CELESTIAL_OBJECTS.md): la Luna real
+ * simbólicos y se documentan como tales: la Luna real
  * ocuparía entre 0,2 % y 0,5 % del radio del disco y los planetas serían puntos.
  */
 

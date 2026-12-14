@@ -43,7 +43,7 @@ const fonts = createFontLibrary(
   ),
 );
 const data: SkyData = { stars: json('stars.json'), constellations: json('constellations.json'), starNames: json('star-names.json'), milkyWay: json('milky-way.json') };
-/** El mismo camino que Art: cielo compacto (ADR 0016) reconstruido. */
+/** El mismo camino que Art: cielo compacto reconstruido. */
 const skyAt = (local: string, timeZone: string, latitude: number, longitude: number): SkyModel =>
   fromClientSky(JSON.parse(JSON.stringify(buildClientSky({ utcMs: resolveCivilTime(local, timeZone).utcMs, latitude, longitude }, data))) as ReturnType<typeof buildClientSky>);
 
@@ -75,7 +75,7 @@ describe('perfiles de fabricación', () => {
       expect(p.provisional).toBe(true);
       expect(p.version).toBe(2);
       expect(p.basis).toBe('conceptual');
-      expect(p.commercial).toBe(true);
+      expect(p.offered).toBe(true);
       expect(p.geometry.bail).toEqual({ kind: 'none' });
       expect(p.geometry.extraZones).toEqual([]);
       expect(p.notes).toMatch(/CONCEPTUAL/);
@@ -90,7 +90,7 @@ describe('perfiles de fabricación', () => {
     expect(findManufacturingProfile(P25.id, 2)).toEqual(P25);
     expect(findManufacturingProfile(P25.id, 1)?.geometry.bail.kind).toBe('hole');
     expect(findManufacturingProfile(P25.id, 3)).toBeUndefined();
-    expect(SUPERSEDED_MANUFACTURING_PROFILES.every((p) => p.version === 1 && !p.commercial)).toBe(true);
+    expect(SUPERSEDED_MANUFACTURING_PROFILES.every((p) => p.version === 1 && !p.offered)).toBe(true);
     expect(DEFAULT_MANUFACTURING_PROFILES.some((p) => p.id === EXAMPLE_DRILLED_PROFILE.id)).toBe(false);
     const fromJson = copy.find((p) => p.id === P25.id);
     if (fromJson === undefined) throw new Error('perfil');
@@ -127,7 +127,7 @@ describe('pieza física en mm', () => {
     }
   });
 
-  it('el corazón es la curva del ADR 0017 con punta redondeada, ancho nominal y cielo de corazón completo', () => {
+  it('el corazón es la curva del póster con punta redondeada, ancho nominal y cielo de corazón completo', () => {
     const piece = buildPiece(H25);
     expect(piece.width).toBe(25);
     expect(piece.height).toBeGreaterThan(20);
@@ -503,7 +503,7 @@ describe('patrones de calibración', () => {
   }
 });
 
-describe('superficie artística completa (ADR 0020)', () => {
+describe('superficie artística completa', () => {
   it('los 15 perfiles en cada nivel habilitado: válidos, centrados y sin máscara', () => {
     for (const p of DEFAULT_MANUFACTURING_PROFILES) {
       for (const { level } of listDetailLevels(p).filter((l) => l.enabled)) {

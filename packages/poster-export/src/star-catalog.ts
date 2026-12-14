@@ -1,5 +1,5 @@
 /**
- * Catálogo estelar "en el primer uso" (ADR 0026, MASTER_PLAN §4.2).
+ * Catálogo estelar "en el primer uso".
  *
  * El catálogo Hipparcos es de ESA y se distribuye bajo CC BY-NC 3.0 IGO: la distribución pública de
  * Astraeon NO lo incluye. La primera vez que hace falta, la herramienta baja `hip_main.dat` de su

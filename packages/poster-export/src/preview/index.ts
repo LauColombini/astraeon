@@ -5,7 +5,7 @@ import { previewPixelSize, rasterizePreview, rasterizeRegion, type PreviewRegion
 /**
  * Previews del póster: la misma escena que el archivo exportado (`buildPoster` → `composePoster`),
  * rasterizada en el servidor con el lado mayor limitado y codificada en WebP sin metadatos. Sin
- * marca de agua (ADR 0026): lo que cambia respecto del archivo exportado es solo la resolución, el
+ * marca de agua: lo que cambia respecto del archivo exportado es solo la resolución, el
  * formato y la calidad.
  *
  * Los perfiles los fija el servidor: no hay parámetro de tamaño, calidad ni formato. El límite de
@@ -49,7 +49,7 @@ export async function renderPreview(scene: Scene, profile: PreviewProfile): Prom
 }
 
 /**
- * Zoom con detalle (ADR 0025): densidad fija de los recortes, como si el póster entero midiera
+ * Zoom con detalle: densidad fija de los recortes, como si el póster entero midiera
  * `fullLongSide` px (el doble de la vista de diseño; el PNG exportado de 40 × 50 tiene ~5900), y
  * tamaño mínimo de la región en fracciones del lienzo.
  */

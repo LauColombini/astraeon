@@ -5,7 +5,7 @@ import type { ForbiddenZone, ManufacturingProfile, PieceFace, PieceGeometry, Poi
 /**
  * Punta del corazón de la pieza, en coordenadas de diseño (ancho 2). El póster usa 0,02 (casi en
  * punta); una pieza de metal necesita una punta redondeada: 0,09 da ~1,1 mm de radio en 25 mm.
- * Misma construcción geométrica del ADR 0017 (lóbulos en arco, flancos tangentes).
+ * Misma construcción geométrica que el corazón del póster (lóbulos en arco, flancos tangentes).
  */
 export const PIECE_HEART_TIP = 0.09;
 const PIECE_HEART = heartGeometry(PIECE_HEART_TIP);
@@ -51,7 +51,7 @@ function mirrorZone(zone: ForbiddenZone, width: number): ForbiddenZone {
 const mirrorPoints = (points: readonly Point[], width: number): Point[] => [...points].reverse().map((p) => ({ x: width - p.x, y: p.y }));
 
 /**
- * Resuelve la geometría de un perfil (ADR 0020):
+ * Resuelve la geometría de un perfil:
  *  - composición artística: el cielo es concéntrico con la pieza y ocupa todo su contorno menos el
  *    margen estético (`composition.margin`). Depende solo de forma, tamaño y margen: ninguna
  *    argolla, perforación ni zona la desplaza o la achica;
@@ -100,14 +100,14 @@ function computePiece(profile: ManufacturingProfile): PieceGeometry {
     const R = size / (b.right - b.left);
     width = size;
     height = (b.bottom - b.top) * R;
-    // Centro del círculo mínimo envolvente del corazón: el cenit, como en Art (ADR 0017).
+    // Centro del círculo mínimo envolvente del corazón: el cenit, como en Art.
     center = { x: size / 2, y: -b.top * R };
     const c = center;
     outline = PIECE_HEART.unitPolygon.map((p) => ({ x: c.x + p.x * R, y: c.y + p.y * R }));
     // El cielo es la superficie artística (contorno contraído en el margen estético) contraída medio
     // borde más 20 µm: un corazón completo con margen parejo. Se contrae el MISMO polígono que la
     // superficie artística para que los muestreos queden anidados. Es una máscara sobre la proyección
-    // centrada en el cenit (ADR 0017); el horizonte es el círculo que la inscribe.
+    // centrada en el cenit; el horizonte es el círculo que la inscribe.
     heartMask = insetPolygon(insetPolygon(outline, artMargin), half + 0.02);
     skyRadius = Math.max(...heartMask.map((p) => Math.hypot(p.x - c.x, p.y - c.y)));
   }

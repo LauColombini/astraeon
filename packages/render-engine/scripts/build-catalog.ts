@@ -1,5 +1,5 @@
 /**
- * Genera `src/catalog-data.ts`: lo que la tienda web necesita saber de cada diseño (nombre, familia,
+ * Genera `src/catalog-data.ts`: lo que la web necesita saber de cada diseño (nombre, familia,
  * colores de muestra, elementos por defecto y cuáles aplican) sin importar los templates.
  * Correr después de tocar un template: `npm run build:catalog -w @astraeon/render-engine`.
  * `test/catalog.test.ts` falla si el archivo quedó desactualizado.

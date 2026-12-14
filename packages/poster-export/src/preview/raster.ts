@@ -42,8 +42,8 @@ export interface PreviewRegion {
 }
 
 /**
- * Rasteriza solo una región del póster, con su lado mayor en `longSide` px (zoom con detalle,
- * ADR 0025). Se recorta cambiando el `viewBox` del lienzo: no se dibuja el póster entero en alta.
+ * Rasteriza solo una región del póster, con su lado mayor en `longSide` px (zoom con
+ * detalle). Se recorta cambiando el `viewBox` del lienzo: no se dibuja el póster entero en alta.
  */
 export async function rasterizeRegion(scene: Scene, region: PreviewRegion, longSide: number): Promise<RawImage> {
   const fmt = (v: number): string => String(Math.round(v * 10_000) / 10_000);

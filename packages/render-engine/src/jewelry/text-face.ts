@@ -12,7 +12,7 @@ import type { BackTextRole, EngraveElement, JewelryIssue, JewelrySide, Manufactu
  *
  * La composición usa solo la superficie artística (centrada en la pieza). La máscara física de un
  * perfil (perforación, zonas, margen de seguridad) no la mueve: una línea que cae sobre material
- * inexistente o no grabable se omite y se informa como error (ADR 0020).
+ * inexistente o no grabable se omite y se informa como error.
  */
 
 export const BACK_TEXT_ROLES: readonly BackTextRole[] = ['initials', 'name', 'dedication', 'date', 'place', 'coordinates'];

@@ -28,7 +28,7 @@ import {
 
 /**
  * Iteración 7: familia Nacimiento, Mascotas y paletas por ocasión. Los 33 diseños anteriores se
- * verificaron byte a byte antes y después (ver docs/iteration-7/CATALOG_EXPANSION.md); acá quedan
+ * verificaron byte a byte antes y después; acá quedan
  * las reglas permanentes de lo nuevo.
  */
 const read = (relative: string): Buffer => readFileSync(fileURLToPath(new URL(relative, import.meta.url)));
@@ -117,7 +117,7 @@ describe('familia Nacimiento y Mascotas', () => {
   });
 });
 
-describe('paletas por ocasión (ADR 0024)', () => {
+describe('paletas por ocasión', () => {
   it('formato de peso y medida', () => {
     expect(formatWeight(3250, 'kg')).toBe('3,250 kg');
     expect(formatWeight(3250, 'g')).toBe('3.250 g');

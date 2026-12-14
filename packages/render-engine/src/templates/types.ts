@@ -22,7 +22,7 @@ export type LayoutKind =
   | 'medallion'
   | 'cartouche'
   | 'announcement'
-  /** Un cielo con forma de corazón (máscara sobre la proyección, ADR 0017). */
+  /** Un cielo con forma de corazón (máscara sobre la proyección). */
   | 'heart'
   /** Dos cielos lado a lado, unidos por un filete con una estrella. */
   | 'pair-side'

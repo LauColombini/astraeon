@@ -6,22 +6,22 @@ import type { DetailLevel, JewelryFinish, ManufacturingProfile, PieceShape } fro
  * conserva esta versión y la del perfil, y no se regenera en silencio con otras. Subirla cuando cambie
  * cualquier resultado geométrico (selección de estrellas, tamaños, layout del reverso, formato).
  *
- * 2.0.0 (mayor, ADR 0020): el cielo ocupa toda la superficie artística, centrado en la pieza; las
+ * 2.0.0 (mayor): el cielo ocupa toda la superficie artística, centrado en la pieza; las
  * perforaciones y zonas son una máscara física que recorta sin mover. Cambia la escala y el centro
  * de TODA carta compuesta con 1.x (las posiciones de las estrellas en mm no se pueden reproducir).
  */
 export const JEWELRY_RENDERER_VERSION = '2.0.0';
 
 const NOTE_V1 =
-  'Valores PROVISIONALES de desarrollo, tomados de docs/research/LASER_MANUFACTURING_RESEARCH.md (sección 7): spot estimado ' +
+  'Valores PROVISIONALES de desarrollo, tomados de bibliografía sobre grabado láser: spot estimado ' +
   'de 30-45 µm y la regla de unos 3 spots por detalle. Ninguno salió de una prueba física; se recalibran con los patrones ' +
-  'de calibración en la máquina y las piezas reales (docs/iteration-4/MANUFACTURING_PROFILES.md).';
+  'de calibración en la máquina y las piezas reales.';
 
 const NOTE =
-  'PERFIL CONCEPTUAL de superficie completa (ADR 0020): todavía no hay pieza física elegida, así que no se supone argolla, ' +
+  'PERFIL CONCEPTUAL de superficie completa: todavía no hay pieza física elegida, así que no se supone argolla, ' +
   'perforación ni zona reservada; el cielo ocupa todo el contorno, centrado, con un margen estético. Los diseños con este ' +
-  'perfil NO son archivos certificados para fabricación. Tolerancias PROVISIONALES de docs/research/LASER_MANUFACTURING_RESEARCH.md ' +
-  '(sección 7), sin prueba física; se recalibran con los patrones de calibración (docs/iteration-5/MANUFACTURING_PROFILES.md).';
+  'perfil NO son archivos certificados para fabricación. Tolerancias PROVISIONALES tomadas de bibliografía, ' +
+  'sin prueba física; se recalibran con los patrones de calibración.';
 
 /**
  * Margen estético del cielo, mm. Coincide con el margen al borde de la investigación (1,0 mm), así
@@ -81,8 +81,8 @@ function makeProfile(size: SizeSpec, finish: FinishSpec, version: 1 | 2): Manufa
     version,
     provisional: true,
     basis: 'conceptual',
-    commercial: version === 2,
-    notes: version === 2 ? NOTE : `REEMPLAZADO por la versión 2 (ADR 0020). ${NOTE_V1}`,
+    offered: version === 2,
+    notes: version === 2 ? NOTE : `REEMPLAZADO por la versión 2. ${NOTE_V1}`,
     name: `${shapeName} ${size.size} mm · ${finish.label}`,
     product: 'pendant',
     material: 'stainless-steel',
@@ -118,7 +118,7 @@ function makeProfile(size: SizeSpec, finish: FinishSpec, version: 1 | 2): Manufa
 }
 
 /**
- * Perfiles comerciales: 5 geometrías × 3 acabados, todos de acero inoxidable, provisionales y
+ * Perfiles que se ofrecen: 5 geometrías × 3 acabados, todos de acero inoxidable, provisionales y
  * CONCEPTUALES de superficie completa (versión 2). Plata 925 queda bloqueada hasta una prueba
  * física (investigación 7.1): no hay perfil.
  */
@@ -126,12 +126,12 @@ export const DEFAULT_MANUFACTURING_PROFILES: readonly ManufacturingProfile[] = S
 
 /**
  * Versiones reemplazadas (v1, con el agujero de argolla supuesto). No se ofrecen: quedan para
- * consultar los pedidos que las referencian. Con el renderer 2.x su agujero se aplica como máscara.
+ * abrir diseños guardados que las referencian. Con el renderer 2.x su agujero se aplica como máscara.
  */
 export const SUPERSEDED_MANUFACTURING_PROFILES: readonly ManufacturingProfile[] = SIZES.flatMap((size) => FINISHES.map((finish) => makeProfile(size, finish, 1)));
 
 /**
- * Perfil físico de EJEMPLO, no comercial: un disco de 25 mm con una perforación de 1,6 mm a 1,0 mm
+ * Perfil físico de EJEMPLO, que no se ofrece: un disco de 25 mm con una perforación de 1,6 mm a 1,0 mm
  * del borde. No corresponde a una pieza real: muestra (y prueba) cómo una perforación se aplica como
  * máscara física sobre la composición de superficie completa, sin moverla ni achicarla.
  */
@@ -145,11 +145,11 @@ export const EXAMPLE_DRILLED_PROFILE: ManufacturingProfile = (() => {
     id: 'example-drilled-25',
     version: 1,
     basis: 'physical',
-    commercial: false,
-    name: 'EJEMPLO (no comercial) · disco 25 mm con perforación',
+    offered: false,
+    name: 'EJEMPLO (no se ofrece) · disco 25 mm con perforación',
     notes:
-      'PERFIL DE EJEMPLO, no corresponde a una pieza real ni se ofrece en la tienda. Muestra cómo un perfil físico aplica una ' +
-      'perforación como máscara sobre la composición de superficie completa (ADR 0020): se omite o recorta solo lo que cae en ' +
+      'PERFIL DE EJEMPLO, no corresponde a una pieza real ni se ofrece para elegir. Muestra cómo un perfil físico aplica una ' +
+      'perforación como máscara sobre la composición de superficie completa: se omite o recorta solo lo que cae en ' +
       'material inexistente o en la zona no grabable alrededor del agujero, sin mover ni reescalar nada.',
     geometry: { ...base.geometry, bail: { kind: 'hole', diameter: circle25.hole.diameter, edgeDistance: circle25.hole.edgeDistance } },
   };
@@ -157,12 +157,12 @@ export const EXAMPLE_DRILLED_PROFILE: ManufacturingProfile = (() => {
 
 export const EXAMPLE_MANUFACTURING_PROFILES: readonly ManufacturingProfile[] = [EXAMPLE_DRILLED_PROFILE];
 
-/** Todos los perfiles conocidos: comerciales, reemplazados y de ejemplo (para resolver referencias). */
+/** Todos los perfiles conocidos: ofrecidos, reemplazados y de ejemplo (para resolver referencias). */
 export const KNOWN_MANUFACTURING_PROFILES: readonly ManufacturingProfile[] = [...DEFAULT_MANUFACTURING_PROFILES, ...SUPERSEDED_MANUFACTURING_PROFILES, ...EXAMPLE_MANUFACTURING_PROFILES];
 
 /**
  * Busca un perfil por id (y versión, si se indica) en una lista; por defecto, en todos los conocidos
- * (comerciales, reemplazados y de ejemplo). Sin versión, la más alta.
+ * (ofrecidos, reemplazados y de ejemplo). Sin versión, la más alta.
  */
 export function findManufacturingProfile(
   id: string,

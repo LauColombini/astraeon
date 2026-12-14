@@ -3,7 +3,7 @@ import { defineTemplate } from '../define.ts';
 
 /**
  * Corazones: el cielo de esa noche dentro de un corazón. La forma es una máscara sobre la
- * proyección de siempre (ADR 0017): el corazón va inscripto en el horizonte y no se mueve ni se
+ * proyección de siempre: el corazón va inscripto en el horizonte y no se mueve ni se
  * estira ninguna estrella. Variantes de borde (contorno fino, doble, cuentas, ninguno), papel claro
  * y oscuro, y la tipografía de cada una.
  */

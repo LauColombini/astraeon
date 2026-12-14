@@ -4,7 +4,7 @@ import type { PosterStyle } from '../styles.ts';
 import type { BackgroundLayer, DiscFill } from './types.ts';
 
 /**
- * Paletas por ocasión (iteración 7, ADR 0024). Una paleta recolorea un diseño existente: papel,
+ * Paletas por ocasión (iteración 7). Una paleta recolorea un diseño existente: papel,
  * disco, tinta, estrellas, figuras, limbo y marco. No toca la composición, la tipografía ni el
  * tamaño de nada, y mucho menos el cielo: las mismas estrellas en el mismo lugar, en otros colores.
  *

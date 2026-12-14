@@ -41,7 +41,7 @@ export function loadFontLibrary(): FontLibrary {
 /**
  * Carga (una sola vez) los datos astronómicos desde el disco. El catálogo estelar sale del paquete
  * si está (copia de desarrollo) y, si no, del caché local donde lo deja `ensureStarCatalog` (distribución
- * pública, que no lo incluye; ADR 0027). Nunca toca la red: si no está en ninguno de los dos, falla
+ * pública, que no lo incluye). Nunca toca la red: si no está en ninguno de los dos, falla
  * diciendo cómo conseguirlo.
  */
 export function loadSkyData(): SkyData {

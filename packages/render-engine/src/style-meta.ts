@@ -1,7 +1,7 @@
 /**
  * Metadatos de los diseños que no dependen de los templates: ids, familias y la forma del resumen
  * público. Los importa `catalog.ts` (subpath `@astraeon/render-engine/catalog`, el único que usa la
- * tienda web) sin arrastrar las definiciones visuales completas.
+ * web) sin arrastrar las definiciones visuales completas.
  */
 import type { SkyShape } from './compose/shape.ts';
 import type { StyleFamily } from './templates/types.ts';

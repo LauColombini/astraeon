@@ -43,8 +43,8 @@ export function checkManufacturingProfile(profile: ManufacturingProfile): Jewelr
   if (!Number.isFinite(e.holeClearance) || e.holeClearance < 0) bad('engraving.holeClearance no puede ser negativo.');
   const margin = profile.composition.margin;
   if (!Number.isFinite(margin) || margin < 0 || margin >= profile.geometry.size / 4) bad('composition.margin tiene que estar entre 0 y un cuarto del tamaño.');
-  if (profile.basis === 'conceptual' && (profile.geometry.bail.kind !== 'none' || profile.geometry.extraZones.length > 0) && profile.commercial) {
-    bad('Un perfil conceptual comercial no define perforaciones ni zonas: eso es de un perfil físico validado.');
+  if (profile.basis === 'conceptual' && (profile.geometry.bail.kind !== 'none' || profile.geometry.extraZones.length > 0) && profile.offered) {
+    bad('Un perfil conceptual que se ofrece no define perforaciones ni zonas: eso es de un perfil físico validado.');
   }
   if (Number.isFinite(margin) && margin < e.safetyMargin - 1e-9) {
     issues.push({ code: 'INVALID_PROFILE', severity: 'warning', message: 'El margen estético es menor que el margen físico: el borde del cielo y lo que quede afuera del área grabable se recortan.' });

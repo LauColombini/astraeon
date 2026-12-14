@@ -38,7 +38,7 @@ export interface PosterInput {
   readonly elements?: Partial<PosterElements>;
   readonly projection?: Partial<ChartProjection>;
   /**
-   * Paleta por ocasión (ADR 0024): solo recolorea el diseño. Sin paleta, el diseño queda idéntico.
+   * Paleta por ocasión: solo recolorea el diseño. Sin paleta, el diseño queda idéntico.
    * Tiene que ser una de `palettesFor(diseño)` (o su paleta propia).
    */
   readonly paletteId?: PaletteId;

@@ -40,7 +40,7 @@ export const reference = readJson('../fixtures/skyfield-reference.json') as Refe
 export const shippedCatalog = readJson('../data/stars.json') as StarCatalog;
 
 /**
- * La distribución pública no incluye datos derivados de Hipparcos (ADR 0027): su copia de la
+ * La distribución pública no incluye datos derivados de Hipparcos: su copia de la
  * referencia trae los casos sin las filas de estrellas, y el archivo de estrellas débiles se
  * genera junto con el catálogo. Con eso ausente, la validación estelar se saltea (y lo dice);
  * la de tiempo civil, tiempo sidéreo, Sol, Luna y planetas corre igual.

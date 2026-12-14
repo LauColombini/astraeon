@@ -172,7 +172,7 @@ export function composeSkyFace(
     piece.shape === 'circle'
       ? Math.hypot(x - center.x, y - center.y) <= R - contentInset - clearance
       : insidePolygonWithin(mask, x, y, contentInset + clearance);
-  // Máscara física (ADR 0020): lejos de las zonas no grabables y dentro del área grabable. Lo que no
+  // Máscara física: lejos de las zonas no grabables y dentro del área grabable. Lo que no
   // pasa se omite o se recorta en su lugar; nada se mueve. Sin máscara (perfil conceptual), todo pasa.
   const outerLimit = piece.width / 2 - e.safetyMargin;
   const insideArea = (x: number, y: number, clearance: number): boolean =>

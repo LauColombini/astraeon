@@ -1,6 +1,5 @@
 /**
- * Motor de grabado para piezas chicas: API pública. Ver
- * docs/iteration-4/JEWELRY_RENDERING_ENGINE.md y los ADR 0018 y 0020.
+ * Motor de grabado para piezas chicas: API pública.
  */
 export type * from './types.ts';
 export {

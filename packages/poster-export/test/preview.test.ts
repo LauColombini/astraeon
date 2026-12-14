@@ -1,5 +1,5 @@
 /**
- * Previews: un raster limitado, sin metadatos y sin marca (ADR 0026), que es el MISMO póster que el
+ * Previews: un raster limitado, sin metadatos y sin marca, que es el MISMO póster que el
  * archivo exportado.
  */
 import { POSTER_SIZE_IDS } from '@astraeon/render-engine';
@@ -97,7 +97,7 @@ describe('preview: fidelidad con el archivo exportado', () => {
   });
 });
 
-describe('preview: ningún perfil lleva marca (ADR 0026)', () => {
+describe('preview: ningún perfil lleva marca', () => {
   /** Diferencia por canal (0-255) entre la preview y el raster limpio del mismo tamaño. */
   async function diffFromClean(profile: PreviewProfile): Promise<{ mean: number; bottomBandMax: number }> {
     const poster = buildPoster(base);
@@ -132,7 +132,7 @@ describe('preview: ningún perfil lleva marca (ADR 0026)', () => {
   });
 });
 
-describe('zoom con detalle: recortes en alta (ADR 0025)', () => {
+describe('zoom con detalle: recortes en alta', () => {
   it('snapRegion fuerza el tamaño mínimo, la grilla y el lienzo', () => {
     expect(snapRegion({ x: 0.3, y: 0.3, w: 0.05, h: 0.05 })).toEqual({ x: 0.3, y: 0.3, w: 0.45, h: 0.45 });
     expect(snapRegion({ x: 0.9, y: -0.2, w: 0.5, h: 0.5 })).toEqual({ x: 0.5, y: 0, w: 0.5, h: 0.5 });

@@ -3,7 +3,7 @@
  *
  * Todo en milímetros, con el origen en la esquina superior izquierda de la mesa de trabajo de la
  * pieza (su caja) y el eje y hacia abajo. Los perfiles y los diseños son datos planos serializables
- * en JSON: la API los guarda y los pedidos referencian `id` + `version` del perfil y la versión del
+ * en JSON: un diseño guardado referencia `id` + `version` del perfil y la versión del
  * renderer (`JEWELRY_RENDERER_VERSION`).
  */
 import type { SkyModel } from '@astraeon/astro-engine';
@@ -27,7 +27,7 @@ export type JewelrySide = 'front' | 'back';
 /**
  * Perforación o argolla de una pieza FÍSICA validada. Coordenadas implícitas: centrada arriba,
  * sobre el eje de simetría. Nunca mueve ni achica la composición: se aplica como máscara física
- * sobre la geometría final (ADR 0020). Los perfiles conceptuales usan `none`.
+ * sobre la geometría final. Los perfiles conceptuales usan `none`.
  */
 export type BailSpec =
   /** Agujero pasante para una argolla; `edgeDistance` = del borde exterior de la pieza al borde del agujero. */
@@ -49,7 +49,7 @@ export interface ForbiddenZone {
 }
 
 /**
- * Qué respalda la geometría física de un perfil (ADR 0020):
+ * Qué respalda la geometría física de un perfil:
  *  - `conceptual`: superficie artística completa, sin pieza física validada. Sin perforaciones ni
  *    zonas reservadas. Un diseño conceptual NO es un archivo certificado para fabricación.
  *  - `physical`: medidas de una pieza real (contorno, perforaciones, zonas no grabables,
@@ -58,7 +58,7 @@ export interface ForbiddenZone {
 export type ProfileBasis = 'conceptual' | 'physical';
 
 /**
- * Perfil de fabricación versionado. Separa tres cosas (ADR 0020):
+ * Perfil de fabricación versionado. Separa tres cosas:
  *  - la composición artística (`composition`): el cielo ocupa todo el contorno, centrado, con un
  *    margen estético; no supone ningún montaje;
  *  - el perfil físico (`geometry.bail`, `geometry.extraZones`, `engraving.safetyMargin`): solo
@@ -72,8 +72,8 @@ export interface ManufacturingProfile {
   readonly version: number;
   readonly provisional: boolean;
   readonly basis: ProfileBasis;
-  /** Se ofrece en la tienda. Los perfiles de ejemplo y los reemplazados no. */
-  readonly commercial: boolean;
+  /** Es uno de los perfiles que se ofrecen para elegir. Los de ejemplo y los reemplazados no. */
+  readonly offered: boolean;
   /** Origen de los valores y qué falta validar. */
   readonly notes: string;
   readonly name: string;
@@ -229,7 +229,7 @@ export interface PieceGeometry {
   readonly height: number;
   /**
    * Centro de la pieza: el del círculo; en el corazón, el del círculo mínimo envolvente (el mismo
-   * centro que usa Art para el corazón, ADR 0017).
+   * centro que usa Art para el corazón).
    */
   readonly center: Point;
   /**
@@ -241,7 +241,7 @@ export interface PieceGeometry {
   readonly skyRadius: number;
   /**
    * Contorno del cielo (eje del borde grabado): el horizonte en el círculo; en el corazón, la
-   * máscara inscripta en el horizonte (ADR 0017). El contenido queda adentro, a medio borde más la
+   * máscara inscripta en el horizonte. El contenido queda adentro, a medio borde más la
    * separación mínima.
    */
   readonly skyMask: readonly Point[];

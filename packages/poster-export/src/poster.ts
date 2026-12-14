@@ -63,7 +63,7 @@ export interface PosterSpec {
   readonly language?: Language;
   /** Cielos adicionales (los diseños de dos cielos piden uno). */
   readonly extraSkies?: readonly SkyMomentSpec[];
-  /** Paleta por ocasión (solo recolorea; ADR 0024). */
+  /** Paleta por ocasión (solo recolorea). */
   readonly paletteId?: PaletteId;
   /** Ficha del bebé: la dibujan solo los diseños de la familia Nacimiento. */
   readonly newborn?: NewbornSpec;

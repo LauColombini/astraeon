@@ -3,7 +3,7 @@ import { validateJewelry } from './validate.ts';
 import type { EngraveElement, FabricationSheet, JewelryDesign, JewelrySide, JewelryValidation, Point, ReferenceElement } from './types.ts';
 
 /**
- * Archivo de fabricación SVG (v1, ver docs/iteration-4/LASER_EXPORT_FORMATS.md):
+ * Archivo de fabricación SVG (v1):
  *  - `width`/`height` en mm y `viewBox` en mm: 1 unidad = 1 mm, sin ambigüedad de 72/96 DPI.
  *  - Solo `<path>` con comandos absolutos M, L, C, Z: sin `<circle>`, `<text>`, `transform`, CSS,
  *    estilos, filtros, gradientes, máscaras, recortes, opacidades, imágenes ni scripts.

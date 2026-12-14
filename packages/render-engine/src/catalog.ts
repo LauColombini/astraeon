@@ -1,8 +1,8 @@
 /**
- * Catálogo público del render-engine (`@astraeon/render-engine/catalog`): lo único que la tienda
- * web importa del motor. Nombres, familias, colores de muestra, tamaños, límites de texto, formatos
+ * Catálogo público del render-engine (`@astraeon/render-engine/catalog`): lo único que la web
+ * importa del motor. Nombres, familias, colores de muestra, tamaños, límites de texto, formatos
  * de fecha y qué elementos trae cada diseño. Nada del compositor, los templates, las tipografías ni
- * el SVG: el póster se compone en el servidor y el navegador recibe una imagen protegida (ADR 0022).
+ * el SVG: el póster se compone en el servidor y el navegador recibe una imagen protegida.
  */
 import { PALETTE_INFO_LIST, STYLE_INFO_LIST } from './catalog-data.ts';
 import { STYLE_IDS, type StyleId, type StyleSummary } from './style-meta.ts';
@@ -26,7 +26,7 @@ export interface StyleInfo extends StyleSummary {
   readonly elements: PosterElements;
   /** Qué elementos tienen efecto en el diseño (p. ej. sin marcas de orientación en un corazón). */
   readonly applicable: Readonly<Record<ElementKey, boolean>>;
-  /** Paletas por ocasión que acepta (sin la propia); vacío si el diseño no se recolorea (ADR 0024). */
+  /** Paletas por ocasión que acepta (sin la propia); vacío si el diseño no se recolorea. */
   readonly palettes: readonly PaletteId[];
   /** La paleta que el diseño ya es (elegirla = no elegir ninguna), si la hay. */
   readonly basePalette: PaletteId | null;
