@@ -39,7 +39,7 @@ const fileName = z.string().min(1).max(80).optional().describe('File name withou
 const RenderInput = z.strictObject({
   ...moment,
   place: z.string().max(80).default('').describe('Place name printed on the map. Latin script only.'),
-  title: z.string().max(60).default('').describe('Main line printed on the map. Latin script only.'),
+  title: z.string().max(60).default('').describe('Main line printed on the map. Latin script only. Most designs are made around a title: without one, part of the page stays empty, so ask the person for one or propose it.'),
   dedication: z.string().max(160).default('').describe('Optional second line, smaller. Latin script only.'),
   style: z.string().default('celestial-noir').describe('Design id from list_designs. Designs marked with skies: 2 need second_sky.'),
   language: z.enum(['en', 'es']).default('en').describe('Language of the words the map prints on its own: date, cardinal points, planet, Moon and constellation names. Use the language of the person the map is for.'),
