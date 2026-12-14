@@ -73,8 +73,8 @@ The output format follows the file name: `.pdf` (vector, the one to print), `.pn
 After `npm install`, `npx astraeon` is the same command. `npx astraeon help` lists every option;
 `styles` and `sizes` list the designs and paper sizes. Nothing is overwritten unless you pass
 `--force`. Dates from 1900 to 2050 are supported, and titles and place names must be in Latin script.
-Keep them short (a title up to 60 characters, a place up to 80): a long text is shortened with "…"
-or can run off the page in some designs, so look at the result.
+Keep them short (up to 60 characters each): a long line is drawn smaller so that it fits, and the
+command tells you if a title still had to be cut.
 
 The map is printed in English by default: the date, the cardinal points and the names of planets,
 Moon phases and constellations (the official Latin names). `--lang es` prints it in Spanish. Your own

@@ -200,7 +200,7 @@ const isLanguage = (value: string): value is Language => LANGUAGES.some((l) => l
 
 /** Longest title the designs lay out without cutting it. */
 export const TITLE_MAX = 60;
-export const PLACE_MAX = 80;
+export const PLACE_MAX = 60;
 export const DEDICATION_MAX = 160;
 export const CAPTION_MAX = 60;
 

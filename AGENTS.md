@@ -28,9 +28,9 @@ node packages/cli/bin/astraeon.mjs render \
 - Exit code 0: the path of the file is on stdout. 2: the request was wrong and stderr says what to
   fix. 1: it failed.
 - Nothing is overwritten without `--force`. Prefer another file name.
-- Limits: dates from 1900 to 2050; title up to 60 characters, place up to 80; Latin script only.
-  Long texts are shortened with "…" or can run off the page in some designs: look at the result,
-  and prefer a short title and "City, Country" for the place.
+- Limits: dates from 1900 to 2050; title and place up to 60 characters each; Latin script only.
+  A long line is drawn smaller so that it fits; if a title still had to be cut, a note says so.
+  Prefer a short title and "City, Country" for the place.
 - Two skies on one map: add `--date2`, `--time2`, `--tz2`, `--lat2`, `--lon2`, `--place2` and a
   two-sky design (`--style two-skies-side`, `two-skies-stacked`, `two-skies-overlap` or `two-hearts`).
 - `--lang es` prints the map's own words in Spanish (default: English).

@@ -87,7 +87,7 @@ const VERSION: string = (JSON.parse(readFileSync(new URL('../package.json', impo
 export type MapRequest = Omit<RenderRequest, 'out' | 'force' | 'catalogFile' | 'offline'>;
 
 /** Renders one map to bytes. Throws `UsageError` when the request cannot be drawn. */
-/** The file, and a sentence for the person when the sky of that moment was not a night sky. */
+/** The file, and lines for the person: the sky of that moment was not a night sky, or a text was cut. */
 export interface RenderedMap {
   readonly bytes: Uint8Array;
   readonly lightNote: string | null;
@@ -107,7 +107,7 @@ export async function renderMapWithNotes(request: MapRequest, stars: StarCatalog
   if (unsupported.length > 0) throw new UsageError(`The map typefaces cannot draw: ${unsupported.join(' ')}. Remove those characters from the title, the place, the dedication or the captions.`);
 
   const skyData = loadSkyDataWith(stars);
-  const { scene, sky } = buildPoster(
+  const { scene, skies, report } = buildPoster(
     {
       local: request.local,
       timeZone: request.timeZone,
@@ -128,7 +128,15 @@ export async function renderMapWithNotes(request: MapRequest, stars: StarCatalog
     { skySource: (moment) => buildClientSky(moment, skyData) },
   );
 
-  const lightNote = LIGHT_NOTES[sky.sun.light] ?? null;
+  const several = skies.length > 1;
+  const notes = [
+    ...skies.flatMap((sky, i) => {
+      const note = LIGHT_NOTES[sky.sun.light];
+      return note === undefined ? [] : [several ? note.replace('at that moment', `at the ${i === 0 ? 'first' : 'second'} moment`) : note];
+    }),
+    ...report.truncated.map((what) => `Note: the ${what} did not fit in this design and was cut with "…". Use a shorter one, or another design.`),
+  ];
+  const lightNote = notes.length === 0 ? null : notes.join('\n');
   if (request.format === 'svg') return { bytes: Buffer.from(renderSvg(scene, { includeBleed: request.bleed }), 'utf8'), lightNote };
   if (request.format === 'pdf') return { bytes: await exportPdf(scene, { includeBleed: request.bleed, createdAt: new Date() }), lightNote };
   const { width, height } = pixelSize(scene, request.dpi, request.bleed);

@@ -150,6 +150,21 @@ describe('listings and data', () => {
   });
 });
 
+describe('notes about texts and two skies', () => {
+  it('says when a title had to be cut, and which of two moments was in twilight', async () => {
+    const dir = workDir();
+    const long = io();
+    expect(await run(['render', '--date', '2021-06-21', '--time', '02:00', '--tz', 'Europe/Madrid', '--lat', '40.4168', '--lon', '-3.7038', '--title', 'W'.repeat(60), '--place', 'M'.repeat(60), '--out', join(dir, 'long.svg')], long)).toBe(0);
+    expect(long.stderr.join('\n')).toMatch(/the title did not fit in this design and was cut/);
+    expect(await run(['render', '--date', '2021-06-21', '--tz', 'Europe/Madrid', '--lat', '40.4', '--lon', '-3.7', '--place', 'M'.repeat(61), '--out', join(dir, 'x.svg')], io())).toBe(2);
+    const two = io();
+    const second = ['--date2', '2021-11-20', '--time2', '18:00', '--tz2', 'Europe/Madrid', '--lat2', '40.4168', '--lon2', '-3.7038'];
+    expect(await run(['render', '--style', 'two-skies-side', '--date', '2015-02-14', '--time', '23:30', '--tz', 'America/Argentina/Buenos_Aires', '--lat', '-34.6037', '--lon', '-58.3816', ...second, '--out', join(dir, 'two.svg')], two)).toBe(0);
+    expect(two.stderr.join('\n')).toMatch(/twilight at the second moment/);
+    expect(two.stderr.join('\n')).not.toMatch(/first moment/);
+  });
+});
+
 describe('time zones', () => {
   it('refuses a UTC offset: it knows nothing about daylight saving', async () => {
     const dir = workDir();

@@ -37,16 +37,16 @@ node packages/cli/bin/astraeon.mjs render \
 - An existing file is not overwritten: choose another name rather than adding `--force`, unless the
   person asked to replace it.
 - Exit code 2 means the request was wrong (the message says what to fix); 1 means it failed.
-- Dates from 1900 to 2050. Titles (up to 60 characters) and place names (up to 80) in Latin script
-  only.
+- Dates from 1900 to 2050. Titles and place names up to 60 characters, in Latin
+  script only.
 - Without a time the map uses 00:00, the very start of that date. If the person means "that
   night", ask for an approximate time.
 - The map prints its own words (date, cardinal points, planet, Moon and constellation names) in
   English by default; pass `--lang es` for Spanish. Use the language of the person the map is for.
 - Two skies on one map: add `--date2`, `--time2`, `--tz2`, `--lat2`, `--lon2`, `--place2` and one of
   the two-sky designs (`two-skies-side`, `two-skies-stacked`, `two-skies-overlap`, `two-hearts`).
-- Keep the title short and the place as "City, Country": long texts are shortened or can run off
-  the page. Look at the result before handing it over.
+- Keep the title short and the place as "City, Country". A long line is drawn smaller so that it
+  fits, and the command says so when a title had to be cut: pass that on.
 - If the command says the Sun was up or it was twilight at that moment, tell the person: the map is
   still right, but they may have meant a later hour.
 - If the command prints a note about the clock time (a time skipped or repeated by a daylight-saving

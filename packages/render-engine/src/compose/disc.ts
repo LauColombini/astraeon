@@ -384,10 +384,16 @@ export function composeDisc(input: DiscInput): DiscResult {
     const serif = font.startsWith('serif');
     const size = R * (serif ? 0.0185 : 0.0128);
     const tracking = serif ? 0.02 : 0.08;
-    for (const { star, point, r } of drawn) {
-      if (star.magnitude > 1.6) break;
+    // Los discos de las estrellas que llevan nombre también ocupan lugar: un rótulo no puede caer
+    // sobre la estrella vecina.
+    const named = drawn.filter(({ star }) => star.magnitude <= 1.6);
+    for (const { point, r } of named) boxes.push({ x0: point.x - r, y0: point.y - r, x1: point.x + r, y1: point.y + r });
+    const labelled: Point[] = [];
+    for (const { star, point, r } of named) {
       const value = input.lex.language === 'en' ? star.name : (star.nameEs ?? star.name);
       if (value === undefined) continue;
+      // Las dos componentes de una estrella doble caen en el mismo punto: alcanza con un nombre.
+      if (labelled.some((q) => Math.hypot(q.x - point.x, q.y - point.y) < size)) continue;
       const width = fonts.measure(value, font, size, tracking);
       const gap = r + size * 0.45;
       const options: readonly (readonly [number, number])[] = [
@@ -401,6 +407,7 @@ export function composeDisc(input: DiscInput): DiscResult {
         if (!fits(box)) continue;
         boxes.push(box);
         labelNodes.push(text(value, font, size, x0, baseline, style.labels.color, Math.min(1, style.labels.opacity + 0.12), tracking));
+        labelled.push(point);
         break;
       }
     }

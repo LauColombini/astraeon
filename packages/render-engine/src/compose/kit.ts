@@ -126,9 +126,20 @@ export class LayoutKit {
   /** Dibuja una línea. Devuelve su ancho. */
   draw(line: Omit<Line, 'gapBefore'>, x: number, baseline: number, align: Align, target: SceneNode[] = this.textNodes): number {
     const tracking = line.tracking ?? 0;
-    const width = this.fonts.measure(line.text, line.font, line.size, tracking);
+    let size = line.size;
+    let width = this.fonts.measure(line.text, line.font, size, tracking);
+    // Una línea que se sale de la página se achica hasta entrar (un lugar muy largo, por ejemplo).
+    // Solo en coordenadas de página: los grupos rotados o trasladados miden otra cosa. Lo que ya
+    // entra no cambia.
+    if (target === this.textNodes) {
+      const room = (align === 'center' ? 2 * Math.min(x, this.W - x) : align === 'left' ? this.W - x : x) - 3 * this.u;
+      if (room > 0 && width > room) {
+        size *= room / width;
+        width = this.fonts.measure(line.text, line.font, size, tracking);
+      }
+    }
     const x0 = align === 'left' ? x : align === 'center' ? x - width / 2 : x - width;
-    const run = this.fonts.layout(line.text, line.font, line.size, x0, baseline, { tracking });
+    const run = this.fonts.layout(line.text, line.font, size, x0, baseline, { tracking });
     run.missing.forEach((c) => this.missing.add(c));
     if (run.d !== '') target.push({ type: 'path', d: run.d, fill: line.color, ...(line.opacity !== undefined && { fillOpacity: line.opacity }) });
     return width;
