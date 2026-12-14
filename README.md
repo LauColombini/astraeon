@@ -13,31 +13,41 @@ Astraeon computes the sky as it was seen from any place on Earth at any moment, 
 print-ready star map: vector PDF, high-resolution PNG or SVG.
 
 <p align="center">
-  <img src="docs/images/celestial-noir.webp" width="32%" alt="Star map, dark design">
-  <img src="docs/images/deep-cosmos.webp" width="32%" alt="Star map, deep blue design with star colours">
-  <img src="docs/images/ivory-atlas.webp" width="32%" alt="Star map, ivory atlas design">
+  <img src="docs/images/deep-cosmos.webp" width="24%" alt="Star map: New York, 20 July 1969, 22:56: the first step on the Moon">
+  <img src="docs/images/vintage-chart.webp" width="24%" alt="Star map: Berlin, 9 November 1989">
+  <img src="docs/images/celestial-gold.webp" width="24%" alt="Star map: Buenos Aires, 18 December 2022">
+  <img src="docs/images/aurora.webp" width="24%" alt="Star map: Paris, 26 July 2024">
 </p>
 <p align="center">
-  <img src="docs/images/observatory.webp" width="32%" alt="Star map, technical chart design">
-  <img src="docs/images/heart-noir.webp" width="32%" alt="Star map inside a heart">
-  <img src="docs/images/two-hearts.webp" width="32%" alt="Two skies, two hearts">
+  <img src="docs/images/observatory.webp" width="24%" alt="Star map: Greenwich, 1 January 2000">
+  <img src="docs/images/eclipse.webp" width="24%" alt="Star map: Nashville, 21 August 2017">
+  <img src="docs/images/nebula.webp" width="24%" alt="Star map: Rosario, 14 March 2019">
+  <img src="docs/images/cyanotype.webp" width="24%" alt="Star map: Buenos Aires, 6 May 1997">
+</p>
+<p align="center">
+  <img src="docs/images/heart-bordeaux.webp" width="24%" alt="Star map: Madrid, 20 November 2021">
+  <img src="docs/images/lunar-silver.webp" width="24%" alt="Star map: Buenos Aires, 21 June 2020">
+  <img src="docs/images/two-skies-overlap.webp" width="24%" alt="Star map: Two nights: Buenos Aires 2015 and Madrid 2021">
+  <img src="docs/images/architectural.webp" width="24%" alt="Star map: Greenwich, 1 January 2000">
 </p>
 
-Six of the 38 designs. The first five show the sky over Greenwich on the first night of 2000; the
-last one, two different nights side by side. Every image was made with the commands below; nothing
-is retouched.
+Twelve of the 38 designs, each with the real sky of a real night: New York as Armstrong stepped onto
+the Moon, Berlin the night the Wall fell, Buenos Aires the night of the third World Cup, and a few
+that only matter to two people. Every image was made with the commands below; nothing is retouched.
 
 ## Why this exists
 
 Astraeon started two years ago as a personal project. Making money from it is not the goal.
 
-A map of the sky on the night you met someone, or the night a child was born, is usually something
-you have to buy. But nobody owns that sky. The stars were there for everyone who looked up, and the
-mathematics that puts them back in place is public knowledge.
+There is a whole industry that sells this: you type a date and a place, and you pay for a poster of
+the sky above it. But nobody owns that sky. The stars were there for everyone who looked up, the
+catalogues that list them were measured with public money, and the mathematics that puts each one
+back in its place is centuries old. Charging for it is charging for something that already belongs
+to all of us.
 
-So the engine is open: the astronomy, the designs, a command line, and a server for AI agents, so
-that anyone can make their own map, on their own computer, for free, and print it or engrave it
-wherever they like.
+So here is the whole thing, open: the astronomy, the designs, a command line, and a server for AI
+agents. Anyone can make their own map, on their own computer, for free, and print it or engrave it
+wherever they like. No account, no watermark, no checkout.
 
 > Pre-release. Interfaces may change, nothing is published to npm yet, and the tools run from
 > source. [Leer en español](docs/es/README.md).

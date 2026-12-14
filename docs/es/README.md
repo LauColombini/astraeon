@@ -13,14 +13,15 @@ lo convierte en un mapa estelar listo para imprimir: PDF vectorial, PNG de alta 
 
 Astraeon empezó hace dos años como un proyecto personal. Ganar plata con esto no es el objetivo.
 
-El mapa del cielo de la noche en que conociste a alguien, o de la noche en que nació tu hijo, suele
-ser algo que hay que comprar. Pero ese cielo no es de nadie: las estrellas estuvieron ahí para todos
-los que miraron hacia arriba, y la matemática que las vuelve a poner en su lugar es conocimiento
-público.
+Hay toda una industria que vende esto: ponés una fecha y un lugar, y pagás por un póster del cielo
+de ese momento. Pero ese cielo no es de nadie. Las estrellas estuvieron ahí para todos los que
+miraron hacia arriba, los catálogos que las listan se midieron con plata pública, y la matemática
+que vuelve a poner cada una en su lugar tiene siglos. Cobrar por eso es cobrar por algo que ya es de
+todos.
 
-Por eso el motor es abierto: la astronomía, los diseños, una línea de comandos y un servidor para
-agentes de IA, para que cualquiera pueda hacer su propio mapa, en su computadora, gratis, e
-imprimirlo o grabarlo donde quiera.
+Por eso acá está todo, abierto: la astronomía, los diseños, una línea de comandos y un servidor para
+agentes de IA. Cualquiera puede hacer su propio mapa, en su computadora, gratis, e imprimirlo o
+grabarlo donde quiera. Sin cuenta, sin marca de agua, sin carrito.
 
 ## Empezar
 
