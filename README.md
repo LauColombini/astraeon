@@ -165,7 +165,7 @@ the place and how to use the command line.
 | Maps with two skies (`--date2`, `--tz2`, `--lat2`, `--lon2`) | Works from the command line and in the MCP server (`second_sky`) |
 | Maps in English or Spanish (`--lang`) | Works. Design names and summaries are listed in English only |
 | Desktop application, installers, npm packages | Do not exist yet |
-| Operating systems | Developed and tested on macOS (Apple silicon). CI runs on Linux. Windows untested |
+| Operating systems | Developed on macOS (Apple silicon). Every change is checked on Linux and Windows: install, tests, and a real map and engraving file. Nobody has used it day to day on Windows yet |
 
 ## What is here
 
