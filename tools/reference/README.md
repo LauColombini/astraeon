@@ -16,7 +16,7 @@ which you download yourself:
 
 - `hip_main.dat`: the Hipparcos Catalogue (VizieR, catalogue I/239). Non-commercial licence: do not
   commit it.
-- `de421.bsp`: the JPL DE421 ephemeris (public domain), from NASA's NAIF server.
+- `de421.bsp`: the JPL DE421 ephemeris (public domain), from JPL (https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de421.bsp).
 
 ```bash
 python3 -m venv .venv-ref

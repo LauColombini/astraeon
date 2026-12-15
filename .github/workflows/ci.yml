@@ -80,7 +80,7 @@ jobs:
         run: |
           mkdir -p var/ref-data
           [ -f var/ref-data/hip_main.dat ] || curl -fsSL --retry 3 -o var/ref-data/hip_main.dat https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat
-          [ -f var/ref-data/de421.bsp ] || curl -fsSL --retry 3 -o var/ref-data/de421.bsp https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/a_old_versions/de421.bsp
+          [ -f var/ref-data/de421.bsp ] || curl -fsSL --retry 3 -o var/ref-data/de421.bsp https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de421.bsp
           echo "58ceabb104d647160d9437ce6e513a02a036bb4ad9f8879a5a22fd52943616e0  var/ref-data/hip_main.dat" | sha256sum -c -
           echo "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc  var/ref-data/de421.bsp" | sha256sum -c -
       - run: npm run data -- var/ref-data/hip_main.dat
