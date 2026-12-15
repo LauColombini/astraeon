@@ -28,7 +28,8 @@ Astraeon logo in docs/images (logo-on-light.svg, logo-on-dark.svg)
   A trademark of the Astraeon authors. Not covered by the Apache licence:
   you may not use it to identify your own product or service.
 
-Sample images in docs/images
+Sample images in docs/images and reference images in
+packages/poster-export/test/golden
   Rendered by Astraeon. The star positions come from the Hipparcos Catalogue
   (credit: ESA; CC BY-NC 3.0 IGO). They are not covered by the Apache licence.
 

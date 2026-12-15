@@ -26,6 +26,7 @@ python3 -m venv .venv-ref
 
 The fixtures for the Sun, the Moon, the planets and civil time are in the repository. The fixture
 with star positions derives from Hipparcos, so it is not: until you generate it, the tests that need
-it are skipped.
+it are skipped on your machine. The `star-validation` job of the CI generates it on every push and
+runs that comparison, so the star code is always checked there.
 
 The docstrings of the scripts are in Spanish.

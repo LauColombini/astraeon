@@ -36,6 +36,12 @@ describe('hora civil -> UTC (referencia: zoneinfo de CPython)', () => {
 });
 
 describe('posiciones aparentes (referencia: Skyfield + DE421 + Hipparcos)', () => {
+  // La CI pública genera las filas de estrellas y exige que esta comparación corra de verdad:
+  // sin esto, una referencia vacía dejaría la validación estelar salteada en silencio.
+  it.runIf(process.env['ASTRAEON_REQUIRE_STAR_REFERENCE'] === '1')('la referencia trae filas de estrellas en todos los casos', () => {
+    expect(reference.cases.filter((c) => c.stars.length === 0).map((c) => c.id)).toEqual([]);
+  });
+
   const allStar: number[] = [];
   const perBody: Record<string, number[]> = {};
   let worstStar = { arcsec: 0, hip: 0, caseId: '' };

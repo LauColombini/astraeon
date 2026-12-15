@@ -50,7 +50,7 @@ So here is the whole thing, open: the astronomy, the designs, a command line, an
 agents. Anyone can make their own map, on their own computer, for free, and print it or engrave it
 wherever they like. No account, no watermark, no checkout.
 
-There is also a free website built on this engine. Its pages and accounts are not in this
+There is also a [free website](https://astraeon-v2.vercel.app) built on this engine (in Spanish). Its pages and accounts are not in this
 repository; everything that computes and draws the sky is.
 
 > Pre-release. Interfaces may change, nothing is published to npm yet, and the tools run from
@@ -258,13 +258,15 @@ Civil time, sidereal time and the positions of the Sun, the Moon and the planets
 against Skyfield with the JPL DE421 ephemeris over 48 places and moments between 1905 and 2049. The
 tolerances are in `packages/astro-engine/test/tolerances.ts` and the tests fail if they are exceeded.
 
-Star positions have the same kind of test, but **it does not run in this repository**: its
-reference rows derive from Hipparcos, so they are not included, and those 48 cases are skipped
-here and in CI. [`tools/reference`](tools/reference/README.md) says how to regenerate them.
+Star positions have the same kind of test, against Skyfield with DE421 and the Hipparcos Catalogue.
+Its reference rows derive from Hipparcos, so they are not in the repository: a plain `npm test`
+skips those 48 cases, and the `star-validation` job of the CI generates the rows and runs them on
+every push. [`tools/reference`](tools/reference/README.md) says how to do the same on your machine.
 
 ## Sample images
 
-The images in `docs/images` show star positions computed from the Hipparcos Catalogue (credit: ESA,
+The images in `docs/images`, and the reference images of the tests in
+`packages/poster-export/test/golden`, show star positions computed from the Hipparcos Catalogue (credit: ESA,
 CC BY-NC 3.0 IGO). They are illustrations, not part of the Apache-licensed code.
 
 ## Licence

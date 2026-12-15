@@ -4,8 +4,9 @@ import { STAR_CATALOG_CREDIT, StarCatalogError, defaultDataDirectory, exportPng 
 import { BACK_TEXT_LIMITS, DEFAULT_MANUFACTURING_PROFILES, POSTER_SIZES, POSTER_STYLES, type PosterSizeId, type StyleId } from '@astraeon/render-engine';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { RefusedError, safeStem, writeOutput } from './output.ts';
+import { PREVIEW_SUFFIX, RefusedError, safeStem, safeStemWithPreview, writeOutput } from './output.ts';
 
 export interface ServerOptions {
   /** The only folder the server writes to. */
@@ -70,12 +71,15 @@ const EngraveInput = z.strictObject({
   file_name: fileName,
 });
 
+/** The version of this package, read from its manifest so the two cannot drift. */
+const VERSION: string = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
+
 const text = (value: string): CallToolResult => ({ content: [{ type: 'text', text: value }] });
 
 /** The server, not yet connected to a transport. */
 export function createServer(options: ServerOptions): McpServer {
   const server = new McpServer(
-    { name: 'astraeon', version: '2.0.0-alpha.0' },
+    { name: 'astraeon', version: VERSION },
     {
       instructions:
         'Astraeon draws the real sky of a date and place as a star map, on this machine. Ask the person for the date, the place and (if they know it) the time; resolve the place to coordinates and an IANA time zone yourself and tell them what you used. Files are written only inside the server\'s output folder. Star positions are computed, never invented: do not describe what is in the sky beyond what the tools return.',
@@ -209,7 +213,8 @@ export function createServer(options: ServerOptions): McpServer {
     },
     (input) =>
       guarded(async () => {
-        const name = safeStem(input.file_name ?? `engraving-${input.side}-${input.date}`);
+        const requested = input.file_name ?? `engraving-${input.side}-${input.date}`;
+        const name = input.preview ? safeStemWithPreview(requested) : safeStem(requested);
         const back = {
           ...(input.back_initials !== undefined && { initials: input.back_initials }),
           ...(input.back_name !== undefined && { name: input.back_name }),
@@ -234,7 +239,7 @@ export function createServer(options: ServerOptions): McpServer {
           await stars(),
         );
         const path = writeOutput(options.outputDir, name, input.format, file);
-        const picture = input.preview ? writeOutput(options.outputDir, `${name}-preview`, 'png', await exportPng(preview, { dpi: PREVIEW_DPI, includeBleed: false })) : null;
+        const picture = input.preview ? writeOutput(options.outputDir, `${name}${PREVIEW_SUFFIX}`, 'png', await exportPng(preview, { dpi: PREVIEW_DPI, includeBleed: false })) : null;
         return text(
           [`Wrote ${path}.`, ...(picture === null ? [] : [`Wrote ${picture}: a computer simulation of the engraved piece (not a photograph), to show the person before making it. The bar under the piece is 10 mm.`]), ...notes, `Star data: ${STAR_CATALOG_CREDIT}`].join('\n'),
         );

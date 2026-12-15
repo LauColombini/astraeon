@@ -122,6 +122,31 @@ describe('astraeon-mcp', () => {
 });
 
 describe('writeOutput', () => {
+  it('keeps the dots of a name and removes only an extension it writes', async () => {
+    const dir = workDir();
+    const client = await connect(dir);
+    for (const [given, written] of [['madrid-20.11.2021', 'madrid-20.11.2021.png'], ['our.night.v2', 'our.night.v2.png'], ['plain.PNG', 'plain.png']] as const) {
+      const result = await call(client, 'render_star_map', { ...MOMENT, format: 'png', dpi: 72, file_name: given });
+      expect(result.error, result.text).toBe(false);
+      expect(existsSync(join(dir, written)), written).toBe(true);
+    }
+  });
+
+  it('refuses an engraving name with no room for its preview before writing anything', async () => {
+    const dir = workDir();
+    const client = await connect(dir);
+    const long = 'a'.repeat(73);
+    const refused = await call(client, 'engrave_star_map', { date: MOMENT.date, time_zone: MOMENT.time_zone, latitude: MOMENT.latitude, longitude: MOMENT.longitude, file_name: long });
+    expect(refused.error).toBe(true);
+    expect(refused.text).toContain('72');
+    expect(readdirSync(dir)).toEqual([]);
+    const fits = await call(client, 'engrave_star_map', { date: MOMENT.date, time_zone: MOMENT.time_zone, latitude: MOMENT.latitude, longitude: MOMENT.longitude, file_name: 'a'.repeat(72) });
+    expect(fits.error, fits.text).toBe(false);
+    expect(readdirSync(dir).sort()).toEqual([`${'a'.repeat(72)}-preview.png`, `${'a'.repeat(72)}.svg`]);
+    const noPreview = await call(client, 'engrave_star_map', { date: MOMENT.date, time_zone: MOMENT.time_zone, latitude: MOMENT.latitude, longitude: MOMENT.longitude, file_name: 'b'.repeat(80), preview: false });
+    expect(noPreview.error, noPreview.text).toBe(false);
+  });
+
   it('does not follow a symlink planted at the target', () => {
     const out = workDir();
     const outside = join(workDir(), 'victim.txt');
