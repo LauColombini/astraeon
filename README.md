@@ -50,9 +50,8 @@ So here is the whole thing, open: the astronomy, the designs, a command line, an
 agents. Anyone can make their own map, on their own computer, for free, and print it or engrave it
 wherever they like. No account, no watermark, no checkout.
 
-There is also a free website built on this engine (in Spanish; its address will be linked here once
-it has its own domain). Its pages and accounts are not in this
-repository; everything that computes and draws the sky is.
+There is also a [free website](https://www.astraeon.com.ar) built on this engine, in Spanish. Its
+pages and accounts are not in this repository; everything that computes and draws the sky is.
 
 > Pre-release. Interfaces may change. [Leer en español](docs/es/README.md).
 
