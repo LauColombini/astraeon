@@ -356,9 +356,9 @@ describe('reverso', () => {
   });
 
   it('glifos sin soporte, tipografías no permitidas y segundo cielo no admitido', () => {
-    const glyphs = compose({ profile: P25, back: { kind: 'text', texts: { name: 'Ana ❤' } } });
+    const glyphs = compose({ profile: P25, back: { kind: 'text', texts: { name: 'Lucero ❤' } } });
     expect(validateEngraving(glyphs).errors.map((e) => e.code)).toContain('UNSUPPORTED_GLYPHS');
-    const font = compose({ profile: P25, back: { kind: 'text', texts: { name: 'Ana' }, fonts: { name: 'serif-300' } } });
+    const font = compose({ profile: P25, back: { kind: 'text', texts: { name: 'Lucero' }, fonts: { name: 'serif-300' } } });
     expect(validateEngraving(font).errors.map((e) => e.code)).toContain('FONT_NOT_ALLOWED');
     const twoSkies20 = compose({ profile: P20, back: { kind: 'sky', sky: north } });
     expect(validateEngraving(twoSkies20).errors.map((e) => e.code)).toContain('BACK_SKY_NOT_ALLOWED');

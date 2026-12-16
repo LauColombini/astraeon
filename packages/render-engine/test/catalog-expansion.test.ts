@@ -51,7 +51,7 @@ const texts: PosterTexts = {
   place: 'San Martín de los Andes, Neuquén',
   dateLine: '14 de septiembre de 2024 · 04:35 h',
   coordinatesLine: formatCoordinates(-31.4201, -64.1888),
-  newborn: { name: 'Martina Sofía Ñañez', date: '14 de septiembre de 2024', time: '04:35 h', weight: formatWeight(3250, 'kg'), length: formatLength(495) },
+  newborn: { name: 'Bebé Estrella Ñañez', date: '14 de septiembre de 2024', time: '04:35 h', weight: formatWeight(3250, 'kg'), length: formatLength(495) },
 };
 
 const NEW_STYLES: readonly StyleId[] = ['newborn-welcome', 'newborn-guide-star', 'newborn-moon', 'newborn-night', 'pet-home'];
