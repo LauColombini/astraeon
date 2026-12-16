@@ -54,25 +54,28 @@ There is also a free website built on this engine (in Spanish; its address will 
 it has its own domain). Its pages and accounts are not in this
 repository; everything that computes and draws the sky is.
 
-> Pre-release. Interfaces may change, nothing is published to npm yet, and the tools run from
-> source. [Leer en español](docs/es/README.md).
+> Pre-release. Interfaces may change. [Leer en español](docs/es/README.md).
 
 ## Quick start
 
 Requires Node.js 22.12 or newer.
 
 ```bash
-npm install
-npm run data          # one time: downloads the star catalogue (53 MB) and verifies it
-node packages/cli/bin/astraeon.mjs render \
+npm install -g @astraeon/cli@alpha
+astraeon render \
   --date 2000-01-01 --time 00:00 --tz Europe/London \
   --lat 51.4779 --lon -0.0015 --place "Greenwich, London" \
   --title "The first night of 2000" --out first-night.pdf
 ```
 
+The first map downloads the star catalogue once (53 MB) and verifies it. To try it without installing
+anything, write `npx @astraeon/cli@alpha` in place of `astraeon`.
+
+To run it from source instead, clone this repository, run `npm install` and `npm run data`, and use
+`npx astraeon` inside it.
+
 The output format follows the file name: `.pdf` (vector, the one to print), `.png` or `.svg`.
-After `npm install`, `npx astraeon` is the same command. `npx astraeon help` lists every option;
-`styles` and `sizes` list the designs and paper sizes. Nothing is overwritten unless you pass
+`astraeon help` lists every option; `styles` and `sizes` list the designs and paper sizes. Nothing is overwritten unless you pass
 `--force`. Dates from 1900 to 2050 are supported, and titles and place names must be in Latin script.
 Keep them short (up to 60 characters each): a long line is drawn smaller so that it fits, and the
 command tells you if a title still had to be cut.
@@ -84,7 +87,7 @@ title, place and dedication are printed exactly as you write them, in either cas
 ### Two skies on one map
 
 ```bash
-node packages/cli/bin/astraeon.mjs render --style two-skies-overlap \
+astraeon render --style two-skies-overlap \
   --date 2015-02-14 --time 22:00 --tz America/Argentina/Buenos_Aires --lat -34.6037 --lon -58.3816 --place "Buenos Aires" \
   --date2 2021-11-20 --time2 18:00 --tz2 Europe/Madrid --lat2 40.4168 --lon2 -3.7038 --place2 "Madrid" \
   --title "Two nights" --out two-nights.pdf
@@ -102,7 +105,7 @@ skies: `two-skies-side`, `two-skies-stacked`, `two-skies-overlap` or `two-hearts
 - **Time.** Local clock time at that place. Without `--time` the map prints no time and uses 00:00,
   the very start of that date (not the night that follows it). The sky is drawn as it was above the
   place at that moment, by day too: the stars are there, the Sun just hides them.
-- **Size.** `--size` takes a paper size (`npx astraeon sizes`; A4, A3, 50×70 cm and others). The PDF
+- **Size.** `--size` takes a paper size (`astraeon sizes`; A4, A3, 50×70 cm and others). The PDF
   is vector, so it is sharp at any size.
 - **Printing.** Send the PDF to a print shop or a home printer at 100 % scale. If the shop asks for
   bleed, add `--bleed` (3 mm on each side). For a PNG, `--dpi 300` is the usual print resolution.
@@ -122,7 +125,7 @@ their width; in the DXF the stars are closed outlines (fill or hatch that layer 
 software) and the lines are centre lines without width.
 
 ```bash
-node packages/cli/bin/astraeon.mjs engrave \
+astraeon engrave \
   --date 2021-11-20 --time 18:00 --tz Europe/Madrid --lat 40.4168 --lon -3.7038 \
   --profile pendant-circle-25-steel-polished --level celestial \
   --back-initials "L & M" --back-date "20 · 11 · 2021" --back-place "Madrid" \
@@ -134,7 +137,7 @@ sides) to look at before making anything. For the file of the back, run it again
 `--side back --out pendant-back.dxf` in place of the last line.
 
 The pieces are round (20, 25 or 30 mm) or heart-shaped (20 or 25 mm), in three steel finishes;
-`npx astraeon profiles` lists them. `--level` chooses how much sky is engraved: `minimal`,
+`astraeon profiles` lists them. `--level` chooses how much sky is engraved: `minimal`,
 `constellation` or `celestial`.
 
 - The files describe **geometry only**. Power, speed and number of passes depend on your machine
@@ -188,8 +191,8 @@ It gives an agent four tools: `list_designs`, `star_catalog_status`, `render_sta
 {
   "mcpServers": {
     "astraeon": {
-      "command": "node",
-      "args": ["/absolute/path/to/astraeon/packages/mcp/bin/astraeon-mcp.mjs", "--output-dir", "/absolute/path/to/maps"]
+      "command": "npx",
+      "args": ["-y", "@astraeon/mcp@alpha", "--output-dir", "/absolute/path/to/maps"]
     }
   }
 }
@@ -198,7 +201,7 @@ It gives an agent four tools: `list_designs`, `star_catalog_status`, `render_sta
 In Claude Code the same thing is one command:
 
 ```bash
-claude mcp add astraeon -- node /absolute/path/to/astraeon/packages/mcp/bin/astraeon-mcp.mjs --output-dir /absolute/path/to/maps
+claude mcp add astraeon -- npx -y @astraeon/mcp@alpha --output-dir /absolute/path/to/maps
 ```
 
 Then ask in plain words: *"Make a star map of Madrid on 20 November 2021 at 18:00, in Spanish"*.
@@ -222,7 +225,7 @@ What it can and cannot do on your machine:
 | MCP server over stdio | Works with the official SDK client and inside Claude Code (one real session: a map and a refused path). Other agent applications untried |
 | Maps with two skies (four designs) | Works from the command line and in the MCP server (`second_sky`) |
 | Maps in English or Spanish (`--lang`) | Works. Design names and summaries are listed in English only |
-| npm packages | Not published yet. `npm run build:packages` builds them as plain JavaScript (no TypeScript loader) into `var/npm/tarballs`; installed from there, the command line and the MCP server work |
+| npm packages | Published as a pre-release (`alpha`) under `@astraeon`: `cli`, `mcp`, and the engine in `astro-engine`, `render-engine` and `poster-export`. The command line and the MCP server were tested installed from npm on macOS |
 | Desktop application, installers | Do not exist yet |
 | Operating systems | Developed on macOS (Apple silicon). Every change is checked on Linux and Windows: install, tests, and a real map and engraving file. Nobody has used it day to day on Windows yet |
 
@@ -246,7 +249,7 @@ it once from the VizieR archive (its mirror at CfA Harvard, or CDS in Strasbourg
 SHA-256 and keep a compact copy in your user cache. After that everything works offline.
 
 `ASTRAEON_DATA_DIR` changes where that copy is kept. If neither server answers, download
-`hip_main.dat` from any VizieR mirror (catalogue I/239) and run `npx astraeon data fetch --file
+`hip_main.dat` from any VizieR mirror (catalogue I/239) and run `astraeon data fetch --file
 hip_main.dat`: the checksum is verified the same way. `ASTRAEON_HIP_MAIN_URL` sets another address
 to download from.
 

@@ -8,6 +8,7 @@ First public pre-release.
   in English or Spanish.
 - Engraving files for small pieces, SVG and DXF, with a simulated picture of the piece.
 - Local MCP server with four tools, and an Agent Skill.
+- Packages on npm under `@astraeon`, with the `alpha` tag (2026-12-16).
 - The star catalogue is downloaded on first use and verified against a pinned checksum.
 - Notes for the person when a clock time was skipped or repeated by daylight saving, when the Sun
   was up at that moment, and when a title had to be cut.

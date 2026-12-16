@@ -21,16 +21,16 @@ as the time zone: historical dates need the zone's own rules.
 
 ## 2. Run it
 
-From the Astraeon repository (Node.js 22.12+, after `npm install`):
+With Node.js 22.12+ (inside a clone of the repository, `npx astraeon` runs the local source instead):
 
 ```bash
-node packages/cli/bin/astraeon.mjs render \
+npx @astraeon/cli@alpha render \
   --date 1997-05-06 --time 22:00 --tz America/Argentina/Buenos_Aires \
   --lat -34.6037 --lon -58.3816 --place "Buenos Aires, Argentina" \
   --title "Our night" --style celestial-noir --size a3 --out our-night.pdf
 ```
 
-- `npx astraeon styles`, `npx astraeon sizes` and `npx astraeon profiles` list the valid ids. Do not invent ids.
+- The `styles`, `sizes` and `profiles` commands list the valid ids. Do not invent ids.
 - PDF is the format to print. PNG takes `--dpi` (72 to 600). `--bleed` adds 3 mm for a print shop.
 - The first run downloads the star catalogue once (about 53 MB). `astraeon data status` shows
   whether it is there. If the machine is offline, say so instead of retrying.

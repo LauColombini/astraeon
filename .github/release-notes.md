@@ -1,4 +1,4 @@
-Pre-release. Interfaces may change and nothing is published to npm: clone the repository and follow
+Pre-release. Interfaces may change. Install it with `npm install -g @astraeon/cli@alpha` and follow
 the README.
 
 What is in it:

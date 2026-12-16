@@ -13,7 +13,7 @@ labels: bug
 
 **What you expected**
 
-**System**: operating system, `node --version`, and `npx astraeon version`
+**System**: operating system, `node --version`, and `astraeon version`
 
 If the sky itself looks wrong, say which star, planet or constellation and where you expected it:
 the date, time, time zone and coordinates are enough for us to check it against a reference.
