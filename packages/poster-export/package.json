@@ -1,6 +1,6 @@
 {
   "name": "@astraeon/poster-export",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "license": "Apache-2.0",
   "private": true,
   "description": "Star maps as files, in Node: vector PDF, high-resolution PNG and WebP, and the star-catalogue download used by Astraeon.",

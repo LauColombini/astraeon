@@ -1,6 +1,6 @@
 {
   "name": "@astraeon/render-engine",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "license": "Apache-2.0",
   "private": true,
   "description": "The drawing behind Astraeon: composes a star map as a scene and serialises it to SVG, with 38 designs and engraving layouts (SVG and DXF). Pure TypeScript, for Node and the browser.",

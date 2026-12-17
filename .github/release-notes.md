@@ -1,6 +1,9 @@
 Pre-release. Interfaces may change. Install it with `npm install -g @astraeon/cli@alpha` and follow
 the README.
 
+New in this version: a second source for the star catalogue, `--help` after any command, a page of its
+own for each npm package, and shorter documentation with guides.
+
 What is in it:
 
 - Star maps of any date and place between 1900 and 2050, as PDF, PNG or SVG, in 38 designs, in

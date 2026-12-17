@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0-alpha.1 — 2026-12-16
 
 - The star catalogue has a second source again: the copy the Internet Archive kept, verified against
   the same checksum. The one at CDS stopped answering.

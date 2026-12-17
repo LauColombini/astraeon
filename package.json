@@ -1,6 +1,6 @@
 {
   "name": "astraeon",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "private": true,
   "description": "Astraeon: the sky of any date and place, as a print-ready star map. Engine, renderer and command line.",
   "license": "Apache-2.0",

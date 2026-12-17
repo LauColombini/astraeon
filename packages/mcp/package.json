@@ -1,6 +1,6 @@
 {
   "name": "@astraeon/mcp",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "license": "Apache-2.0",
   "private": true,
   "description": "Astraeon for AI agents: a local Model Context Protocol server that renders star maps and fabrication files on this machine.",
