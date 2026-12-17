@@ -3,7 +3,7 @@
   "version": "2.0.0-alpha.0",
   "license": "Apache-2.0",
   "private": true,
-  "description": "Motor de render de Astraeon: compone la escena del póster a partir del modelo de cielo y la serializa a SVG. TypeScript puro (navegador y Node).",
+  "description": "The drawing behind Astraeon: composes a star map as a scene and serialises it to SVG, with 38 designs and engraving layouts (SVG and DXF). Pure TypeScript, for Node and the browser.",
   "type": "module",
   "sideEffects": false,
   "exports": {

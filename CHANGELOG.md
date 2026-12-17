@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The star catalogue has a second source again: the copy the Internet Archive kept, verified against
+  the same checksum. The one at CDS stopped answering.
+- `astraeon <command> --help` prints the help instead of an error.
+- Each npm package has its own page, with what it does and an example.
+- Documentation split into guides: making maps, engraving and AI agents.
+
 ## 2.0.0-alpha.0 — 2026-12-14
 
 First public pre-release.

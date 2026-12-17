@@ -233,7 +233,7 @@ export async function run(argv: readonly string[], io: CliIo): Promise<number> {
       io.out(VERSION);
       return 0;
     }
-    if (command === undefined || command === 'help' || command === '--help' || command === '-h') {
+    if (command === undefined || command === 'help' || command === '--help' || command === '-h' || rest.includes('--help')) {
       io.out(HELP);
       return 0;
     }

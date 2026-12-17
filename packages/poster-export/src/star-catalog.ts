@@ -20,11 +20,11 @@ import { gunzipSync } from 'node:zlib';
 
 /**
  * Dónde se publica `hip_main.dat` (catálogo I/239): el espejo oficial de VizieR en el CfA (Harvard)
- * y el CDS. Se prueban en orden y da igual cuál responda, porque el contenido se verifica contra el
- * checksum. Va primero el CfA porque el archivo del CDS dejó de responder en esa ruta (diciembre de
- * 2026); ninguno garantiza URLs estables, así que la lista es configurable (`ASTRAEON_HIP_MAIN_URL`).
+ * y, de respaldo, la copia que el Internet Archive guardó del CDS, que dejó de responder en esa ruta
+ * (diciembre de 2026). Se prueban en orden y da igual cuál responda, porque el contenido se verifica
+ * contra el checksum; ninguno garantiza URLs estables, así que la lista es configurable (`ASTRAEON_HIP_MAIN_URL`).
  */
-export const HIP_MAIN_SOURCES: readonly string[] = ['https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat', 'https://cdsarc.cds.unistra.fr/ftp/cats/I/239/hip_main.dat'];
+export const HIP_MAIN_SOURCES: readonly string[] = ['https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat', 'https://web.archive.org/web/20250627160000id_/https://cdsarc.cds.unistra.fr/ftp/cats/I/239/hip_main.dat'];
 /** SHA-256 del catálogo compacto que sale del `hip_main.dat` validado (la construcción es determinista). */
 export const STAR_CATALOG_SHA256 = 'ea27703edbacd30127eb78ca172d8df72c782366760e3f7bc64d712761b3fb57';
 /** Atribución que hay que mostrar donde se use el catálogo. */

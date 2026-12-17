@@ -3,7 +3,7 @@
   "version": "2.0.0-alpha.0",
   "license": "Apache-2.0",
   "private": true,
-  "description": "Exportación de pósters en Node: PDF vectorial, PNG de alta resolución y WebP, con verificación estructural de los archivos.",
+  "description": "Star maps as files, in Node: vector PDF, high-resolution PNG and WebP, and the star-catalogue download used by Astraeon.",
   "type": "module",
   "exports": {
     ".": {

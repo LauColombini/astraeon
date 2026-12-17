@@ -10,11 +10,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'var/npm');
 // Dependency order. `bin` maps each command to the module that exports `main`.
 const PACKAGES = [
-  { dir: 'astro-engine', assets: ['data'] },
-  { dir: 'render-engine', assets: ['assets'] },
-  { dir: 'poster-export', assets: [] },
-  { dir: 'cli', assets: [], bin: { astraeon: "process.exitCode = await main(process.argv.slice(2));" } },
-  { dir: 'mcp', assets: [], bin: { 'astraeon-mcp': 'await main(process.argv.slice(2));' } },
+  { dir: 'astro-engine', assets: ['data'], keywords: ['ephemeris', 'star-positions', 'time-zones'] },
+  { dir: 'render-engine', assets: ['assets'], keywords: ['svg', 'poster', 'dxf'] },
+  { dir: 'poster-export', assets: [], keywords: ['pdf', 'png', 'print'] },
+  { dir: 'cli', assets: [], keywords: ['cli', 'poster', 'pdf', 'laser-engraving'], bin: { astraeon: "process.exitCode = await main(process.argv.slice(2));" } },
+  { dir: 'mcp', assets: [], keywords: ['mcp', 'mcp-server', 'model-context-protocol', 'ai-agents'], bin: { 'astraeon-mcp': 'await main(process.argv.slice(2));' } },
 ];
 // Derived from the Hipparcos Catalogue (non-commercial licence): never packaged. The tools download
 // the catalogue on first use instead.
@@ -52,7 +52,8 @@ for (const pkg of PACKAGES) {
     cpSync(join(source, folder), join(stage, folder), { recursive: true, filter: (from) => !NEVER.some((pattern) => pattern.test(from)) });
   }
   for (const file of ['LICENSE', 'NOTICE']) cpSync(join(ROOT, file), join(stage, file));
-  writeFileSync(join(stage, 'README.md'), `# ${manifest.name}\n\n${manifest.description}\n\nPart of [Astraeon](https://github.com/LauColombini/astraeon): documentation, licence notes and the star-catalogue terms are there.\n`);
+  // The package's own README is its page on npm: links in it are absolute.
+  cpSync(join(source, 'README.md'), join(stage, 'README.md'));
 
   const bin = {};
   for (const [command, call] of Object.entries(pkg.bin ?? {})) {
@@ -71,6 +72,9 @@ for (const pkg of PACKAGES) {
     description: manifest.description,
     license: 'Apache-2.0',
     type: 'module',
+    keywords: ['star-map', 'astronomy', 'sky', ...(pkg.keywords ?? [])],
+    homepage: 'https://github.com/LauColombini/astraeon#readme',
+    bugs: 'https://github.com/LauColombini/astraeon/issues',
     repository: { type: 'git', url: 'git+https://github.com/LauColombini/astraeon.git', directory: `packages/${pkg.dir}` },
     engines: { node: '>=22.12' },
     ...(Object.keys(bin).length > 0 && { bin }),

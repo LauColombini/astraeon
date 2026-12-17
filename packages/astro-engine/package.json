@@ -3,7 +3,7 @@
   "version": "2.0.0-alpha.0",
   "license": "Apache-2.0",
   "private": true,
-  "description": "Motor astronómico de Astraeon: tiempo civil, posiciones aparentes, visibilidad y proyección. TypeScript puro, sin dependencias de framework.",
+  "description": "The astronomy behind Astraeon: civil time with historical time zones, apparent positions of stars, Sun, Moon and planets, visibility and projection. Pure TypeScript, for Node and the browser.",
   "type": "module",
   "sideEffects": false,
   "exports": {

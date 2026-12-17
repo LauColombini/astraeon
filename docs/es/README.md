@@ -5,9 +5,17 @@
 Astraeon calcula el cielo tal como se vio desde cualquier lugar de la Tierra en cualquier momento y
 lo convierte en un mapa estelar listo para imprimir: PDF vectorial, PNG de alta resolución o SVG.
 
-> Versión preliminar. Las interfaces pueden cambiar, todavía no hay paquetes publicados y las
-> herramientas corren desde el código fuente. El [README en inglés](../../README.md) es la
-> referencia; esta página resume lo esencial.
+<p align="center">
+  <img src="../images/celestial-gold.webp" width="32%" alt="Mapa estelar: Buenos Aires, 18 de diciembre de 2022">
+  <img src="../images/nebula.webp" width="32%" alt="Mapa estelar: Rosario, 14 de marzo de 2019">
+  <img src="../images/cyanotype.webp" width="32%" alt="Mapa estelar: Buenos Aires, 6 de mayo de 1997">
+</p>
+
+> Versión preliminar, publicada en npm con la etiqueta `alpha`: las interfaces pueden cambiar. El
+> [README en inglés](../../README.md) es la referencia; esta página resume lo esencial.
+
+También hay un [sitio gratuito](https://www.astraeon.com.ar) hecho con este motor, para diseñar el mapa
+mirándolo. El ingreso todavía está limitado mientras se termina de configurar.
 
 El mapa se imprime en inglés por defecto; con `--lang es` sale en español (fecha, puntos
 cardinales y nombres de planetas, fases de la Luna y constelaciones).
@@ -55,8 +63,8 @@ dos en milímetros y a tamaño real.
 `astraeon engrave` compone el cielo para la pieza (redonda, de 20 a 30 mm, o corazón, de 20 o 25 mm);
 `astraeon profiles` lista las piezas, y `--preview pieza.png` agrega una imagen simulada para mirarla
 antes de fabricar nada. Las piezas son datos simples y cada paso está separado, así que sumar piezas
-medidas, formas, materiales o formatos no obliga a tocar el resto: el README en inglés dice por
-dónde.
+medidas, formas, materiales o formatos no obliga a tocar el resto: la [guía de grabado](../engraving.md)
+(en inglés) dice por dónde.
 
 - Los archivos describen **solo geometría**. La potencia, la velocidad y las pasadas dependen de tu
   máquina y de tu material, y no se incluyen a propósito.
@@ -68,8 +76,15 @@ dónde.
 
 `packages/mcp` es un servidor MCP local (stdio) con cuatro herramientas. Escribe únicamente dentro
 de la carpeta que le indiques con `--output-dir`, no pisa archivos, valida las entradas con esquemas
-cerrados y no usa la red salvo para la descarga única del catálogo (`--offline` la desactiva). La
-configuración está en el README en inglés. `skills/astraeon-star-map` es una skill para agentes. Si el agente trabaja dentro del repositorio,
+cerrados y no usa la red salvo para la descarga única del catálogo (`--offline` la desactiva). En
+Claude Code se agrega con un comando:
+
+```bash
+claude mcp add astraeon -- npx -y @astraeon/mcp@alpha --output-dir /ruta/completa/a/mapas
+```
+
+Para otras aplicaciones, la configuración está en [esta guía](../agents.md) (en inglés).
+`skills/astraeon-star-map` es una skill para agentes. Si el agente trabaja dentro del repositorio,
 [`AGENTS.md`](../../AGENTS.md) le dice cómo preparar todo, hacer un mapa y revisar su trabajo.
 
 ## El catálogo estelar no viene incluido

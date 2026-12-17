@@ -73,6 +73,14 @@ describe('astraeon render', () => {
     expect(cli.stderr.join('\n')).toMatch(/02:30 did not exist that day/);
   });
 
+  it('prints the help after any command too', async () => {
+    const cli = io();
+    expect(await run(['render', '--help'], cli)).toBe(0);
+    expect(await run(['engrave', '--help'], cli)).toBe(0);
+    expect(cli.stdout.join('\n')).toMatch(/Usage:/);
+    expect(cli.stderr).toEqual([]);
+  });
+
   it('does not overwrite a file unless asked to', async () => {
     const dir = workDir();
     const cli = io();
